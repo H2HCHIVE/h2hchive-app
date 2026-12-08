@@ -37,9 +37,7 @@ body{
     padding:24px 16px 40px;
 }
 
-/* =========================
-   제목
-========================= */
+/* 제목 */
 
 .main-title{
     margin-bottom:14px;
@@ -66,9 +64,7 @@ body{
     background:#89CFF0;
 }
 
-/* =========================
-   유형 필터
-========================= */
+/* 유형 필터 */
 
 .type-list,
 .sub-category-list{
@@ -128,9 +124,7 @@ body{
     font-weight:600;
 }
 
-/* =========================
-   하위 필터
-========================= */
+/* 하위 필터 */
 
 .sub-category-list{
     display:none;
@@ -140,9 +134,7 @@ body{
     display:flex;
 }
 
-/* =========================
-   통합 검색
-========================= */
+/* 통합 검색 */
 
 .search-area{
     margin-bottom:8px;
@@ -174,9 +166,7 @@ body{
     font-size:.8rem;
 }
 
-/* =========================
-   스크롤 방향 검색창
-========================= */
+/* 플로팅 검색창 */
 
 .floating-search{
     position:fixed;
@@ -218,9 +208,7 @@ body{
     padding:0;
 }
 
-/* =========================
-   정렬
-========================= */
+/* 정렬 */
 
 .sort-area{
     display:flex;
@@ -251,9 +239,7 @@ body{
     font-size:.75rem;
 }
 
-/* =========================
-   영상 그리드
-========================= */
+/* 영상 그리드 */
 
 .video-grid{
     display:grid;
@@ -262,9 +248,7 @@ body{
     gap:10px;
 }
 
-/* =========================
-   영상 카드
-========================= */
+/* 영상 카드 */
 
 .video-card{
     display:block;
@@ -282,9 +266,7 @@ body{
     transform:scale(.985);
 }
 
-/* =========================
-   썸네일
-========================= */
+/* 썸네일 */
 
 .video-thumbnail{
     display:block;
@@ -294,9 +276,7 @@ body{
     background:#eee;
 }
 
-/* =========================
-   영상 정보
-========================= */
+/* 영상 정보 */
 
 .video-info{
     min-width:0;
@@ -350,9 +330,7 @@ body{
     font-weight:400;
 }
 
-/* =========================
-   결과 없음 / 오류
-========================= */
+/* 결과 없음 / 오류 */
 
 .empty{
     grid-column:1 / -1;
@@ -363,9 +341,7 @@ body{
     text-align:center;
 }
 
-/* =========================
-   모바일
-========================= */
+/* 모바일 */
 
 @media(hover:hover) and (pointer:fine){
     .video-card:hover{
@@ -513,7 +489,7 @@ body{
             type="text"
             placeholder="검색"
             aria-label="영상 통합 검색"
-            oninput="searchByDate()"
+            autocomplete="off"
         >
     </div>
 
@@ -538,7 +514,7 @@ body{
 </div>
 </main>
 
-<!-- 스크롤 시 나타나는 검색창 -->
+<!-- 플로팅 검색창 -->
 <div class="floating-search" id="floatingSearch">
     <div class="floating-search-inner">
         <input
@@ -552,9 +528,8 @@ body{
 </div>
 
 <script>
-/* =========================
-   JSON 설정
-========================= */
+
+/* JSON 설정 */
 
 const DATA_FILES = {
     group: "video.json",
@@ -573,9 +548,7 @@ const DATA_FILES = {
     etc: "etc.json"
 };
 
-/* =========================
-   한글 검색 별칭
-========================= */
+/* 한글 검색 별칭 */
 
 const SEARCH_ALIAS_GROUPS = [
 
@@ -602,9 +575,13 @@ const SEARCH_ALIAS_GROUPS = [
 
 ];
 
-/* =========================
-   상태
-========================= */
+/* DOM */
+
+const originalSearch = document.getElementById("dateSearch");
+const floatingSearch = document.getElementById("floatingSearch");
+const floatingSearchInput = document.getElementById("floatingDateSearch");
+
+/* 상태 */
 
 let groupVideos = [];
 let memberVideos = [];
@@ -616,9 +593,7 @@ let currentMember = "all";
 let currentSearch = "";
 let currentSort = "newest";
 
-/* =========================
-   HTML 특수문자 처리
-========================= */
+/* HTML 특수문자 처리 */
 
 function escapeHtml(value){
     return String(value ?? "")
@@ -629,9 +604,7 @@ function escapeHtml(value){
         .replace(/'/g, "&#039;");
 }
 
-/* =========================
-   영상 ID 처리
-========================= */
+/* 영상 ID 처리 */
 
 function getVideoId(value){
 
@@ -666,7 +639,7 @@ function getVideoId(value){
             return embedMatch[1];
         }
     }catch(error){
-        // 기존 데이터에 URL 형식이 아닌 값이 있으면 아래에서 처리
+        // URL이 아닌 기존 데이터는 아래에서 처리
     }
 
     if(value.includes("v=")){
@@ -680,9 +653,7 @@ function getVideoId(value){
     return value;
 }
 
-/* =========================
-   앨범 자동 매칭
-========================= */
+/* 앨범 자동 매칭 */
 
 function getAlbumByDate(date){
 
@@ -697,9 +668,7 @@ function getAlbumByDate(date){
     return matchedVideo ? matchedVideo.album : "";
 }
 
-/* =========================
-   카드 생성
-========================= */
+/* 카드 생성 */
 
 function createVideoCard(video){
 
@@ -794,9 +763,7 @@ function createVideoCard(video){
     return card;
 }
 
-/* =========================
-   영상 렌더링
-========================= */
+/* 영상 렌더링 */
 
 function renderVideos(videos){
 
@@ -822,9 +789,7 @@ function renderVideos(videos){
     grid.appendChild(fragment);
 }
 
-/* =========================
-   검색어 정규화
-========================= */
+/* 검색어 정규화 */
 
 function normalizeSearchText(value){
 
@@ -834,9 +799,7 @@ function normalizeSearchText(value){
         .replace(/[\s\p{P}\p{S}]/gu, "");
 }
 
-/* =========================
-   별칭 검색 확인
-========================= */
+/* 별칭 검색 확인 */
 
 function matchesSearchAlias(keyword, combinedText){
 
@@ -861,9 +824,7 @@ function matchesSearchAlias(keyword, combinedText){
     });
 }
 
-/* =========================
-   통합 검색 필터
-========================= */
+/* 통합 검색 필터 */
 
 function filterBySearch(videos){
 
@@ -922,9 +883,7 @@ function filterBySearch(videos){
     });
 }
 
-/* =========================
-   날짜 정렬
-========================= */
+/* 날짜 정렬 */
 
 function sortByDate(videos){
 
@@ -945,9 +904,7 @@ function sortByDate(videos){
     });
 }
 
-/* =========================
-   필터 적용
-========================= */
+/* 필터 적용 */
 
 function applyFilters(){
 
@@ -1009,9 +966,7 @@ function applyFilters(){
     renderVideos(filtered);
 }
 
-/* =========================
-   유형 버튼 상태
-========================= */
+/* 유형 버튼 상태 */
 
 function updateTypeButtons(){
 
@@ -1025,9 +980,7 @@ function updateTypeButtons(){
     });
 }
 
-/* =========================
-   하위 필터 표시
-========================= */
+/* 하위 필터 표시 */
 
 function updateFilterVisibility(){
 
@@ -1038,9 +991,7 @@ function updateFilterVisibility(){
         .classList.toggle("show", currentType === "member");
 }
 
-/* =========================
-   앨범 버튼 상태
-========================= */
+/* 앨범 버튼 상태 */
 
 function updateAlbumButtons(){
 
@@ -1055,9 +1006,7 @@ function updateAlbumButtons(){
         });
 }
 
-/* =========================
-   멤버 버튼 상태
-========================= */
+/* 멤버 버튼 상태 */
 
 function updateMemberButtons(){
 
@@ -1072,9 +1021,7 @@ function updateMemberButtons(){
         });
 }
 
-/* =========================
-   유형 선택
-========================= */
+/* 유형 선택 */
 
 function showType(type){
 
@@ -1090,9 +1037,7 @@ function showType(type){
     applyFilters();
 }
 
-/* =========================
-   앨범 선택
-========================= */
+/* 앨범 선택 */
 
 function showAlbum(album){
 
@@ -1108,9 +1053,7 @@ function showAlbum(album){
     applyFilters();
 }
 
-/* =========================
-   멤버 선택
-========================= */
+/* 멤버 선택 */
 
 function showMember(member){
 
@@ -1126,114 +1069,60 @@ function showMember(member){
     applyFilters();
 }
 
-/* =========================
-   통합 검색
-========================= */
+/* 검색 실행 */
 
 function searchByDate(){
 
-    const originalInput = document.getElementById("dateSearch");
-    const floatingInput = document.getElementById("floatingDateSearch");
+    currentSearch = originalSearch.value.trim();
 
-    const activeInput = document.activeElement;
-
-    if(activeInput === floatingInput){
-
-        currentSearch = floatingInput.value.trim();
-        originalInput.value = floatingInput.value;
-
-    }else{
-
-        currentSearch = originalInput.value.trim();
-        floatingInput.value = originalInput.value;
-
-    }
+    floatingSearchInput.value = originalSearch.value;
 
     applyFilters();
 }
 
-/* =========================
-   스크롤 방향 검색창
-========================= */
+/* 두 검색창 동기화 */
 
-const floatingSearch = document.getElementById("floatingSearch");
-const originalSearch = document.getElementById("dateSearch");
-const floatingSearchInput = document.getElementById("floatingDateSearch");
+originalSearch.addEventListener("input", () => {
+
+    currentSearch = originalSearch.value.trim();
+
+    floatingSearchInput.value = originalSearch.value;
+
+    applyFilters();
+
+});
+
+floatingSearchInput.addEventListener("input", () => {
+
+    currentSearch = floatingSearchInput.value.trim();
+
+    originalSearch.value = floatingSearchInput.value;
+
+    applyFilters();
+
+});
+
+/* 플로팅 검색창 스크롤 제어 */
 
 let lastScrollY = window.scrollY;
+
 let floatingSearchFocused = false;
 
 function showFloatingSearch(){
+
     floatingSearch.classList.add("visible");
+
 }
 
 function hideFloatingSearch(){
 
-    if(!floatingSearchFocused){
-        floatingSearch.classList.remove("visible");
-    }
+    if(floatingSearchFocused) return;
+
+    floatingSearch.classList.remove("visible");
 
 }
 
-window.addEventListener("scroll", () => {
-
-    const currentScrollY = window.scrollY;
-    const scrollDifference = currentScrollY - lastScrollY;
-
-    /*
-       중요:
-       검색창에 포커스가 있으면
-       키보드가 올라오면서 스크롤 위치가 바뀌어도
-       검색창을 숨기지 않음
-    */
-
-    if(floatingSearchFocused){
-
-        showFloatingSearch();
-
-    }else if(currentScrollY < 220){
-
-        floatingSearch.classList.remove("visible");
-
-    }else if(scrollDifference > 5){
-
-        // 아래로 스크롤하면 숨김
-        hideFloatingSearch();
-
-    }else if(scrollDifference < -5){
-
-        // 위로 스크롤하면 표시
-        showFloatingSearch();
-
-    }
-
-    lastScrollY = currentScrollY;
-
-}, {passive:true});
-
-/* =========================
-   검색창 동기화
-========================= */
-
-/* 기본 검색창 입력 */
-
-originalSearch.addEventListener("input", () => {
-
-    floatingSearchInput.value = originalSearch.value;
-
-});
-
-/* 상단 검색창 입력 */
-
-floatingSearchInput.addEventListener("input", () => {
-
-    originalSearch.value = floatingSearchInput.value;
-
-    searchByDate();
-
-});
-
-/* 상단 검색창 포커스 */
+/* 플로팅 검색창 포커스 */
 
 floatingSearchInput.addEventListener("focus", () => {
 
@@ -1243,24 +1132,59 @@ floatingSearchInput.addEventListener("focus", () => {
 
 });
 
-/* 상단 검색창 포커스 해제 */
-
 floatingSearchInput.addEventListener("blur", () => {
 
     floatingSearchFocused = false;
 
-    // 페이지 상단에 있다면 상단 검색창 숨김
     if(window.scrollY < 220){
 
-        floatingSearch.classList.remove("visible");
+        hideFloatingSearch();
 
     }
 
 });
 
-/* =========================
-   정렬
-========================= */
+/* 스크롤 방향 감지 */
+
+window.addEventListener("scroll", () => {
+
+    const currentScrollY = window.scrollY;
+
+    const scrollDifference =
+        currentScrollY - lastScrollY;
+
+    /*
+       검색창에 포커스가 있으면
+       키보드가 올라오면서 스크롤 위치가 바뀌어도
+       플로팅 검색창을 유지
+    */
+
+    if(
+        floatingSearchFocused ||
+        document.activeElement === floatingSearchInput
+    ){
+
+        showFloatingSearch();
+
+    }else if(currentScrollY < 220){
+
+        hideFloatingSearch();
+
+    }else if(scrollDifference > 5){
+
+        hideFloatingSearch();
+
+    }else if(scrollDifference < -5){
+
+        showFloatingSearch();
+
+    }
+
+    lastScrollY = currentScrollY;
+
+}, {passive:true});
+
+/* 정렬 */
 
 function changeSort(sort){
 
@@ -1278,9 +1202,7 @@ function changeSort(sort){
     applyFilters();
 }
 
-/* =========================
-   JSON 불러오기
-========================= */
+/* JSON 불러오기 */
 
 async function loadJSON(url){
 
@@ -1299,9 +1221,7 @@ async function loadJSON(url){
     return data;
 }
 
-/* =========================
-   전체 영상 불러오기
-========================= */
+/* 전체 영상 불러오기 */
 
 async function loadVideos(){
 
@@ -1385,9 +1305,7 @@ async function loadVideos(){
     }
 }
 
-/* =========================
-   시작
-========================= */
+/* 시작 */
 
 updateTypeButtons();
 updateFilterVisibility();
@@ -1395,6 +1313,7 @@ updateAlbumButtons();
 updateMemberButtons();
 
 loadVideos();
+
 </script>
 
 </body>
