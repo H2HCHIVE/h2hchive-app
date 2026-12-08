@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -31,6 +32,7 @@ body {
 
 :root {
     --drawer-width: min(270px, 82vw);
+    --bottom-nav-height: 54px;
 }
 
 .page {
@@ -47,7 +49,7 @@ body {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 1000;
+    z-index: 10000;
 
     width: var(--drawer-width);
     height: 100vh;
@@ -102,32 +104,6 @@ body.drawer-open .sidebar {
 
 .drawer-close:active {
     transform: scale(.95);
-}
-
-/* 홈으로 돌아가기 */
-
-.back-btn {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    width: 100%;
-    min-height: 44px;
-    margin-bottom: 22px;
-    padding: 0 12px;
-
-    border-radius: 10px;
-
-    color: #666;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-
-    -webkit-tap-highlight-color: transparent;
-}
-
-.back-btn:hover {
-    background: #fff;
 }
 
 /* 메뉴 구분선 */
@@ -248,16 +224,81 @@ body.drawer-open .app-shell {
 
 .content {
     width: 100%;
-    min-height: calc(100vh - 58px);
+    min-height: calc(
+        100vh - 58px - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
+    );
 }
 
 .content-frame {
     display: block;
 
     width: 100%;
-    height: calc(100vh - 58px);
+    height: calc(
+        100vh - 58px - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
+    );
 
     border: 0;
+}
+
+/* =========================
+   하단 내비게이션
+========================= */
+
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9000;
+
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+
+    background: rgba(255,255,255,.94);
+    border-top: 1px solid #e8e8e8;
+    box-shadow: 0 -2px 12px rgba(0,0,0,.04);
+
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+.bottom-nav a {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+
+    color: #777;
+    text-decoration: none;
+
+    font-size: .75rem;
+    font-weight: 600;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+.bottom-nav a.active {
+    color: #222;
+    font-weight: 800;
+}
+
+.bottom-nav a.active::before {
+    content: "";
+
+    position: absolute;
+    top: -6px;
+    left: 28%;
+    right: 28%;
+
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+
+    background: #89CFF0;
 }
 
 /* =========================
@@ -275,11 +316,19 @@ body.drawer-open .app-shell {
     }
 
     .content {
-        min-height: calc(100vh - 54px);
+        min-height: calc(
+            100vh - 54px - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
+        );
     }
 
     .content-frame {
-        height: calc(100vh - 54px);
+        height: calc(
+            100vh - 54px - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
+        );
+    }
+
+    .bottom-nav a {
+        font-size: .68rem;
     }
 }
 
@@ -314,17 +363,6 @@ body.drawer-open .app-shell {
                 aria-label="메뉴 닫기"
             >×</button>
         </div>
-
-        <!-- 홈으로 돌아가기 -->
-
-        <a
-            href="index.html"
-            class="back-btn"
-            id="back-button"
-        >
-            <span>←</span>
-            <span>홈으로 돌아가기</span>
-        </a>
 
         <div class="menu-divider"></div>
 
@@ -393,7 +431,7 @@ body.drawer-open .app-shell {
 
     <main class="app-shell" id="app-shell">
 
-        <!-- 상단 바: 햄버거 버튼만 표시 -->
+        <!-- 상단 바 -->
 
         <header class="topbar">
 
@@ -422,6 +460,38 @@ body.drawer-open .app-shell {
 
     </main>
 
+    <!-- =====================
+         공통 하단 내비게이션
+    ====================== -->
+
+    <nav class="bottom-nav" aria-label="주요 메뉴">
+
+        <a href="stream.html">
+            스밍
+        </a>
+
+        <a href="schedule.html">
+            일정
+        </a>
+
+        <a href="index.html">
+            홈
+        </a>
+
+        <a
+            href="content.html"
+            class="active"
+            aria-current="page"
+        >
+            콘텐츠
+        </a>
+
+        <a href="archive.html">
+            아카이브
+        </a>
+
+    </nav>
+
 </div>
 
 <script>
@@ -429,7 +499,6 @@ const sidebar = document.getElementById("sidebar");
 const menuButton = document.getElementById("menu-button");
 const closeButton = document.getElementById("drawer-close");
 const menuLinks = document.querySelectorAll(".menu-link");
-const backButton = document.getElementById("back-button");
 
 /* =========================
    드로어 열기 / 닫기
@@ -505,15 +574,6 @@ document.addEventListener("keydown", event => {
         closeDrawer();
     }
 
-});
-
-/* =========================
-   홈으로 돌아가기
-========================= */
-
-backButton.addEventListener("click", event => {
-    event.preventDefault();
-    window.location.href = "index.html";
 });
 </script>
 
