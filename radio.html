@@ -161,6 +161,69 @@ body{
     font-size:.8rem;
 }
 
+/* =========================
+   FLOATING SEARCH
+========================= */
+
+.floating-search{
+    position:fixed;
+    top:10px;
+    left:50%;
+    z-index:1000;
+
+    width:calc(100% - 32px);
+    max-width:868px;
+
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+
+    transform:translate(-50%,-150%);
+
+    transition:
+        transform .25s ease,
+        opacity .2s ease,
+        visibility .2s ease;
+}
+
+.floating-search.visible{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transform:translate(-50%,0);
+}
+
+.floating-search .search-area{
+    padding:5px;
+    background:rgba(255,255,255,.96);
+    border:1px solid #e5e5e5;
+    border-radius:12px;
+    box-shadow:0 3px 14px rgba(0,0,0,.12);
+}
+
+.floating-search input{
+    display:block;
+    width:100%;
+    min-width:0;
+    padding:10px 12px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    background:#fff;
+    color:#222;
+    font-family:inherit;
+    font-size:16px;
+    outline:none;
+}
+
+.floating-search input:focus{
+    border-color:#89CFF0;
+}
+
+.floating-search input::placeholder{
+    color:#aaa;
+    font-size:.8rem;
+}
+
 /* 정렬 */
 
 .sort-select{
@@ -342,6 +405,24 @@ body{
 
 <body>
 
+<!-- 플로팅 검색창 -->
+
+<div
+    class="floating-search"
+    id="floatingSearch"
+>
+    <div class="search-area">
+
+        <input
+            type="text"
+            id="floatingContentSearch"
+            placeholder="검색"
+            aria-label="라디오 플로팅 검색"
+        >
+
+    </div>
+</div>
+
 <main class="content">
 
     <div class="content-inner">
@@ -427,11 +508,15 @@ body{
 
 <script>
 
-/* 설정 */
+/* =========================
+   SETTINGS
+========================= */
 
 const JSON_FILE = "radio.json";
 
-/* 상태 */
+/* =========================
+   STATE
+========================= */
 
 let radios = [];
 
@@ -439,7 +524,9 @@ let currentCategory = "전체";
 
 let currentSort = "newest";
 
-/* 요소 */
+/* =========================
+   ELEMENTS
+========================= */
 
 const categoryList =
     document.getElementById("categoryList");
@@ -450,7 +537,29 @@ const videoArea =
 const contentSearch =
     document.getElementById("contentSearch");
 
-/* 검색어 정규화 */
+const floatingSearch =
+    document.getElementById("floatingSearch");
+
+const floatingContentSearch =
+    document.getElementById("floatingContentSearch");
+
+/* =========================
+   SEARCH SYNC
+========================= */
+
+function updateSearch(value){
+
+    contentSearch.value = value;
+
+    floatingContentSearch.value = value;
+
+    renderRadios();
+
+}
+
+/* =========================
+   SEARCH NORMALIZE
+========================= */
 
 function normalizeSearchText(value){
 
@@ -461,7 +570,9 @@ function normalizeSearchText(value){
 
 }
 
-/* 영상 ID 정리 */
+/* =========================
+   VIDEO ID
+========================= */
 
 function getVideoId(value){
 
@@ -515,7 +626,9 @@ function getVideoId(value){
 
 }
 
-/* HTML 특수문자 처리 */
+/* =========================
+   HTML ESCAPE
+========================= */
 
 function escapeHtml(value){
 
@@ -528,7 +641,9 @@ function escapeHtml(value){
 
 }
 
-/* JSON 불러오기 */
+/* =========================
+   LOAD JSON
+========================= */
 
 async function loadRadios(){
 
@@ -572,7 +687,9 @@ async function loadRadios(){
 
 }
 
-/* 카테고리 생성 */
+/* =========================
+   CATEGORY CREATE
+========================= */
 
 function createCategories(){
 
@@ -642,7 +759,9 @@ function createCategories(){
 
 }
 
-/* 검색 및 정렬 */
+/* =========================
+   FILTER / SORT
+========================= */
 
 function getFilteredRadios(){
 
@@ -727,7 +846,9 @@ function getFilteredRadios(){
 
 }
 
-/* 라디오 렌더링 */
+/* =========================
+   RENDER
+========================= */
 
 function renderRadios(){
 
@@ -820,14 +941,25 @@ function renderRadios(){
 
 }
 
-/* 통합 검색 */
+/* =========================
+   SEARCH EVENTS
+========================= */
 
-contentSearch.addEventListener(
-    "input",
-    renderRadios
-);
+contentSearch.addEventListener("input",() => {
 
-/* 정렬 */
+    updateSearch(contentSearch.value);
+
+});
+
+floatingContentSearch.addEventListener("input",() => {
+
+    updateSearch(floatingContentSearch.value);
+
+});
+
+/* =========================
+   SORT EVENTS
+========================= */
 
 document
     .querySelectorAll(".sort-button")
@@ -852,7 +984,96 @@ document
 
     });
 
-/* 시작 */
+/* =========================
+   FLOATING SEARCH
+========================= */
+
+let lastScrollY = window.scrollY;
+
+let floatingSearchFocused = false;
+
+function showFloatingSearch(){
+
+    floatingSearch.classList.add("visible");
+
+}
+
+function hideFloatingSearch(){
+
+    if(floatingSearchFocused){
+        return;
+    }
+
+    floatingSearch.classList.remove("visible");
+
+}
+
+/* 검색창 포커스 */
+
+floatingContentSearch.addEventListener("focus",() => {
+
+    floatingSearchFocused = true;
+
+    showFloatingSearch();
+
+});
+
+/* 검색창 포커스 해제 */
+
+floatingContentSearch.addEventListener("blur",() => {
+
+    floatingSearchFocused = false;
+
+    if(window.scrollY < 220){
+
+        hideFloatingSearch();
+
+    }
+
+});
+
+/* 스크롤 방향 감지 */
+
+window.addEventListener("scroll",() => {
+
+    const currentScrollY = window.scrollY;
+
+    const scrollDifference =
+        currentScrollY - lastScrollY;
+
+    /*
+     * 입력 중에는 스크롤 위치와 관계없이
+     * 플로팅 검색창 계속 표시
+     */
+
+    if(
+        floatingSearchFocused ||
+        document.activeElement === floatingContentSearch
+    ){
+
+        showFloatingSearch();
+
+    }else if(currentScrollY < 220){
+
+        hideFloatingSearch();
+
+    }else if(scrollDifference > 5){
+
+        hideFloatingSearch();
+
+    }else if(scrollDifference < -5){
+
+        showFloatingSearch();
+
+    }
+
+    lastScrollY = currentScrollY;
+
+},{passive:true});
+
+/* =========================
+   START
+========================= */
 
 loadRadios();
 
