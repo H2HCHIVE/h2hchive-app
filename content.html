@@ -262,6 +262,16 @@ body.drawer-open .app-shell {
 
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
+
+    transition:
+        transform .25s ease,
+        opacity .2s ease;
+}
+
+.bottom-nav.hidden {
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
 }
 
 .bottom-nav a {
@@ -336,7 +346,8 @@ body.drawer-open .app-shell {
 
 @media (prefers-reduced-motion: reduce) {
     .sidebar,
-    .app-shell {
+    .app-shell,
+    .bottom-nav {
         transition: none;
     }
 }
@@ -451,6 +462,7 @@ body.drawer-open .app-shell {
 
             <iframe
                 name="content-frame"
+                id="content-frame"
                 src="musicshow.html"
                 class="content-frame"
                 title="콘텐츠"
@@ -464,7 +476,7 @@ body.drawer-open .app-shell {
          공통 하단 내비게이션
     ====================== -->
 
-    <nav class="bottom-nav" aria-label="주요 메뉴">
+    <nav class="bottom-nav" id="bottom-nav" aria-label="주요 메뉴">
 
         <a href="stream.html">
             스밍
@@ -499,6 +511,8 @@ const sidebar = document.getElementById("sidebar");
 const menuButton = document.getElementById("menu-button");
 const closeButton = document.getElementById("drawer-close");
 const menuLinks = document.querySelectorAll(".menu-link");
+const contentFrame = document.getElementById("content-frame");
+const bottomNav = document.getElementById("bottom-nav");
 
 /* =========================
    드로어 열기 / 닫기
@@ -572,6 +586,68 @@ document.addEventListener("keydown", event => {
 
     if (event.key === "Escape") {
         closeDrawer();
+    }
+
+});
+
+/* =========================
+   하단 메뉴 스크롤 제어
+========================= */
+
+let lastScrollY = 0;
+let scrollStopTimer = null;
+
+function showBottomNav() {
+    bottomNav.classList.remove("hidden");
+}
+
+function hideBottomNav() {
+    bottomNav.classList.add("hidden");
+}
+
+function handleBottomNavScroll(currentScrollY) {
+
+    const scrollDifference = currentScrollY - lastScrollY;
+
+    clearTimeout(scrollStopTimer);
+
+    if (currentScrollY <= 10) {
+        showBottomNav();
+    } else if (scrollDifference > 5) {
+        hideBottomNav();
+    } else if (scrollDifference < -5) {
+        showBottomNav();
+    }
+
+    lastScrollY = currentScrollY;
+
+    scrollStopTimer = setTimeout(() => {
+        showBottomNav();
+    }, 200);
+}
+
+/* 부모 페이지 스크롤 */
+
+window.addEventListener("scroll", () => {
+    handleBottomNavScroll(window.scrollY);
+}, { passive: true });
+
+/* iframe 내부 페이지 스크롤 */
+
+contentFrame.addEventListener("load", () => {
+
+    try {
+
+        const frameWindow = contentFrame.contentWindow;
+
+        lastScrollY = frameWindow.scrollY;
+
+        frameWindow.addEventListener("scroll", () => {
+            handleBottomNavScroll(frameWindow.scrollY);
+        }, { passive: true });
+
+    } catch (error) {
+        showBottomNav();
     }
 
 });
