@@ -436,6 +436,46 @@ const contentSearch = document.getElementById("contentSearch");
 const sortButtons = document.querySelectorAll(".sort-button");
 const categoryButtons = document.querySelectorAll(".category");
 
+/* 검색 별칭 */
+
+const SEARCH_ALIAS_GROUPS = [
+
+    // 앨범
+    ["The Chase", "더체이스"],
+    ["STYLE", "스타일"],
+    ["Pretty Please", "프리티 플리즈", "프플"],
+    ["FOCUS", "포커스"],
+    ["RUDE!", "루드"],
+    ["Lemon Tang", "레몬탱", "렘탱"],
+    ["ICONIC HEART", "아이코닉 하트", "아코하"],
+    ["15-LOVE", "피프틴 러브", "핖틴럽", "핍틴럽"],
+
+    // 음악방송
+    ["더쇼"],
+    ["쇼챔피언", "쇼챔"],
+    ["엠카운트다운", "엠카"],
+    ["뮤직뱅크", "뮤뱅"],
+    ["음악중심", "음중"],
+    ["인기가요", "인가"],
+
+    // 시상식
+    ["MAMA", "마마"],
+    ["MMA", "멜뮤"],
+    ["AAA", "에이에이에", "아아아", "건전지"],
+    ["GDA", "지디에이", "골디"],
+
+    // 자체 콘텐츠
+    ["BH2ND", "비하인드"],
+    ["S2cret Diary", "시크릿 다이어리", "시다"],
+    ["Crunchy Hearts", "크런치하츠"],
+    ["Production BH2ND", "프로덕션"],
+    ["Hearts Chase", "하츠체이스"],
+    ["Daily BH2ND", "데일리"],
+    ["2025 Holiday Vlogs", "2026 Holiday Vlog", "브이로그"],
+    ["둘셋하투하", "둘투하"]
+
+];
+
 /* 영상 ID 정리 */
 
 function getVideoId(value){
@@ -532,6 +572,31 @@ function normalizeSearchText(value){
         .replace(/[\s\p{P}\p{S}]/gu,"");
 }
 
+/* 별칭 검색 */
+
+function matchesSearchAlias(keyword, searchableText){
+
+    if(!keyword){
+        return false;
+    }
+
+    const matchedGroup = SEARCH_ALIAS_GROUPS.find(group => {
+
+        return group.some(alias =>
+            normalizeSearchText(alias) === keyword
+        );
+
+    });
+
+    if(!matchedGroup){
+        return false;
+    }
+
+    return matchedGroup.some(alias =>
+        searchableText.includes(normalizeSearchText(alias))
+    );
+}
+
 /* 통합 검색 및 영상 렌더링 */
 
 function renderVideos(){
@@ -546,16 +611,21 @@ function renderVideos(){
 
     let filteredVideos = videos.filter(video => {
 
-        // 카테고리
+        // 카테고리 필터
         const categoryMatch =
             currentCategory === "전체" ||
             video.category === currentCategory;
 
-        // 제목 검색
-        const title = normalizeSearchText(video.title || "");
+        // 제목 + 카테고리 검색
+        const searchableText = normalizeSearchText(
+            `${video.title || ""} ${video.category || ""}`
+        );
 
+        // 일반 검색 및 별칭 검색
         const textMatch =
-            !keyword || title.includes(keyword);
+            !keyword ||
+            searchableText.includes(keyword) ||
+            matchesSearchAlias(keyword, searchableText);
 
         // 날짜 검색
         const rawDate = String(video.date || "")
