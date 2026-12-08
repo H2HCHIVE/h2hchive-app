@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -90,14 +91,18 @@ body.drawer-open .sidebar {
     height: 36px;
 
     border: 0;
-    border-radius: 10px;
-    background: #fff;
+    border-radius: 0;
+    background: transparent;
 
     color: #333;
     font-size: 22px;
 
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+}
+
+.drawer-close:active {
+    transform: scale(.95);
 }
 
 /* 홈으로 돌아가기 */
