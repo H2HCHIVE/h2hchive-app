@@ -113,26 +113,30 @@ body{
 .search-area{
     display:flex;
     width:100%;
-    gap:8px;
     min-width:0;
 }
 
 .search-area input{
+    display:block;
     width:100%;
     min-width:0;
-    box-sizing:border-box;
-    padding:10px 11px;
+    padding:11px;
     border:1px solid #ddd;
     border-radius:9px;
     background:#fff;
     color:#333;
     font-family:inherit;
-    font-size:.75rem;
+    font-size:16px;
     outline:none;
 }
 
 .search-area input:focus{
     border-color:#89CFF0;
+}
+
+.search-area input::placeholder{
+    color:#aaa;
+    font-size:.8rem;
 }
 
 /* =========================
@@ -148,7 +152,7 @@ body{
 }
 
 .sort-button{
-    padding:0;
+    padding:6px 0;
     border:0;
     background:transparent;
     color:#aaa;
@@ -409,21 +413,16 @@ body{
 
     </div>
 
-    <!-- 검색 / 정렬 -->
+    <!-- 통합 검색 / 정렬 -->
     <div class="control-area">
 
         <div class="search-area">
 
             <input
                 type="text"
-                id="titleSearch"
-                placeholder="제목 검색"
-            >
-
-            <input
-                type="text"
-                id="dateSearch"
-                placeholder="날짜 검색"
+                id="contentSearch"
+                placeholder="검색"
+                aria-label="외부 콘텐츠 통합 검색"
             >
 
         </div>
@@ -477,6 +476,16 @@ let currentCategory = "전체";
 let currentSort = "newest";
 
 /* =========================
+   ELEMENTS
+========================= */
+
+const contentArea =
+    document.getElementById("contentArea");
+
+const contentSearch =
+    document.getElementById("contentSearch");
+
+/* =========================
    HTML ESCAPE
 ========================= */
 
@@ -490,6 +499,36 @@ function escapeHtml(value){
         .replace(/'/g,"&#039;");
 
 }
+
+/* =========================
+   SEARCH NORMALIZE
+========================= */
+
+function normalizeSearchText(value){
+
+    return String(value ?? "")
+        .normalize("NFKC")
+        .toLocaleLowerCase()
+        .replace(/[\s\p{P}\p{S}]/gu,"");
+
+}
+
+/* =========================
+   MEMBER ALIASES
+========================= */
+
+const MEMBER_ALIAS_GROUPS = [
+
+    ["지우"],
+    ["카르멘"],
+    ["유하"],
+    ["스텔라"],
+    ["주은"],
+    ["에이나"],
+    ["이안"],
+    ["예온"]
+
+];
 
 /* =========================
    CATEGORY
@@ -512,59 +551,101 @@ function matchesCategory(item){
 }
 
 /* =========================
+   SEARCH MATCH
+========================= */
+
+function matchesSearch(item,keyword){
+
+    if(!keyword){
+        return true;
+    }
+
+    const title =
+        normalizeSearchText(item.title || "");
+
+    const categories =
+        Array.isArray(item.category)
+            ? item.category.join(" ")
+            : "";
+
+    const categoryText =
+        normalizeSearchText(categories);
+
+    // 일반 제목 검색
+    if(title.includes(keyword)){
+        return true;
+    }
+
+    // 멤버 이름 검색
+    if(categoryText.includes(keyword)){
+        return true;
+    }
+
+    // 멤버 별칭 검색
+    const matchedGroup =
+        MEMBER_ALIAS_GROUPS.find(group =>
+            group.some(alias =>
+                normalizeSearchText(alias) === keyword
+            )
+        );
+
+    if(matchedGroup){
+
+        return matchedGroup.some(alias =>
+            categoryText.includes(
+                normalizeSearchText(alias)
+            )
+        );
+
+    }
+
+    return false;
+
+}
+
+/* =========================
    FILTER / SORT
 ========================= */
 
 function getFilteredContents(){
 
-    const titleKeyword =
-        document
-            .getElementById("titleSearch")
-            .value
-            .trim()
-            .toLowerCase();
+    const keyword =
+        normalizeSearchText(contentSearch.value);
 
-    const dateKeyword =
-        document
-            .getElementById("dateSearch")
-            .value
-            .trim()
-            .toLowerCase();
+    const isDateSearch =
+        /^[\d\s./-]+$/.test(contentSearch.value.trim());
+
+    const searchDigits =
+        isDateSearch
+            ? contentSearch.value.replace(/\D/g,"")
+            : "";
 
     let result =
         contents.filter(item => {
-
-            const title =
-                String(
-                    item.title || ""
-                )
-                .toLowerCase();
-
-            const date =
-                String(
-                    item.date || ""
-                )
-                .toLowerCase();
 
             if(!matchesCategory(item)){
                 return false;
             }
 
-            if(
-                titleKeyword &&
-                !title.includes(titleKeyword)
-            ){
-                return false;
-            }
+            const textMatch =
+                matchesSearch(item,keyword);
 
-            if(
-                dateKeyword &&
-                !date.includes(dateKeyword)
-            ){
-                return false;
-            }
+            const rawDate =
+                String(item.date || "")
+                    .replace(/\D/g,"");
 
-            return true;
+            const shortDate =
+                rawDate.length === 8
+                    ? rawDate.slice(2)
+                    : rawDate;
+
+            const dateMatch =
+                searchDigits !== "" && (
+                    rawDate.includes(searchDigits) ||
+                    shortDate.includes(searchDigits)
+                );
+
+            return textMatch || dateMatch;
 
         });
 
@@ -582,15 +663,11 @@ function getFilteredContents(){
 
         if(currentSort === "oldest"){
 
-            return dateA.localeCompare(
-                dateB
-            );
+            return dateA.localeCompare(dateB);
 
         }
 
-        return dateB.localeCompare(
-            dateA
-        );
+        return dateB.localeCompare(dateA);
 
     });
 
@@ -603,11 +680,6 @@ function getFilteredContents(){
 ========================= */
 
 function renderContents(){
-
-    const contentArea =
-        document.getElementById(
-            "contentArea"
-        );
 
     const result =
         getFilteredContents();
@@ -629,14 +701,10 @@ function renderContents(){
             .map(item => {
 
                 const title =
-                    escapeHtml(
-                        item.title
-                    );
+                    escapeHtml(item.title);
 
                 const date =
-                    escapeHtml(
-                        item.date
-                    );
+                    escapeHtml(item.date);
 
                 /*
                  * external.json에는
@@ -644,9 +712,7 @@ function renderContents(){
                  */
 
                 const videoId =
-                    String(
-                        item.id || ""
-                    ).trim();
+                    String(item.id || "").trim();
 
                 const url =
                     videoId
@@ -659,9 +725,7 @@ function renderContents(){
                         : "";
 
                 const categories =
-                    Array.isArray(
-                        item.category
-                    )
+                    Array.isArray(item.category)
                         ? item.category.join(" · ")
                         : "";
 
@@ -692,27 +756,19 @@ function renderContents(){
 
                         <div class="content-info">
 
-                            <!-- 이름 -->
-
                             ${
                                 categories
                                     ? `
                                         <div class="content-category">
-                                            ${escapeHtml(
-                                                categories
-                                            )}
+                                            ${escapeHtml(categories)}
                                         </div>
                                       `
                                     : ""
                             }
 
-                            <!-- 제목 -->
-
                             <div class="content-title">
                                 ${title}
                             </div>
-
-                            <!-- 날짜 -->
 
                             <div class="content-date">
                                 ${date}
@@ -736,33 +792,22 @@ document
     .querySelectorAll(".category")
     .forEach(button => {
 
-        button.addEventListener(
-            "click",
-            () => {
+        button.addEventListener("click",() => {
 
-                document
-                    .querySelectorAll(
-                        ".category"
-                    )
-                    .forEach(item => {
+            document
+                .querySelectorAll(".category")
+                .forEach(item => {
+                    item.classList.remove("active");
+                });
 
-                        item.classList.remove(
-                            "active"
-                        );
+            button.classList.add("active");
 
-                    });
+            currentCategory =
+                button.dataset.category;
 
-                button.classList.add(
-                    "active"
-                );
+            renderContents();
 
-                currentCategory =
-                    button.dataset.category;
-
-                renderContents();
-
-            }
-        );
+        });
 
     });
 
@@ -770,19 +815,10 @@ document
    SEARCH EVENTS
 ========================= */
 
-document
-    .getElementById("titleSearch")
-    .addEventListener(
-        "input",
-        renderContents
-    );
-
-document
-    .getElementById("dateSearch")
-    .addEventListener(
-        "input",
-        renderContents
-    );
+contentSearch.addEventListener(
+    "input",
+    renderContents
+);
 
 /* =========================
    SORT EVENTS
@@ -792,33 +828,22 @@ document
     .querySelectorAll(".sort-button")
     .forEach(button => {
 
-        button.addEventListener(
-            "click",
-            () => {
+        button.addEventListener("click",() => {
 
-                document
-                    .querySelectorAll(
-                        ".sort-button"
-                    )
-                    .forEach(item => {
+            document
+                .querySelectorAll(".sort-button")
+                .forEach(item => {
+                    item.classList.remove("active");
+                });
 
-                        item.classList.remove(
-                            "active"
-                        );
+            button.classList.add("active");
 
-                    });
+            currentSort =
+                button.dataset.sort;
 
-                button.classList.add(
-                    "active"
-                );
+            renderContents();
 
-                currentSort =
-                    button.dataset.sort;
-
-                renderContents();
-
-            }
-        );
+        });
 
     });
 
@@ -827,11 +852,6 @@ document
 ========================= */
 
 async function loadContents(){
-
-    const contentArea =
-        document.getElementById(
-            "contentArea"
-        );
 
     try{
 
