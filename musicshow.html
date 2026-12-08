@@ -975,6 +975,8 @@ function applyFilters(){
 
     }
 
+    /* 그룹 앨범 */
+
     if(currentType === "group" && currentAlbum !== "all"){
 
         filtered = filtered.filter(video => {
@@ -986,6 +988,8 @@ function applyFilters(){
 
     }
 
+    /* 멤버 */
+
     if(currentType === "member" && currentMember !== "all"){
 
         filtered = filtered.filter(video =>
@@ -994,7 +998,12 @@ function applyFilters(){
 
     }
 
+    /* 통합 검색 */
+
     filtered = filterBySearch(filtered);
+
+    /* 정렬 */
+
     filtered = sortByDate(filtered);
 
     renderVideos(filtered);
@@ -1129,11 +1138,15 @@ function searchByDate(){
     const activeInput = document.activeElement;
 
     if(activeInput === floatingInput){
+
         currentSearch = floatingInput.value.trim();
         originalInput.value = floatingInput.value;
+
     }else{
+
         currentSearch = originalInput.value.trim();
         floatingInput.value = originalInput.value;
+
     }
 
     applyFilters();
@@ -1155,9 +1168,11 @@ function showFloatingSearch(){
 }
 
 function hideFloatingSearch(){
+
     if(!floatingSearchFocused){
         floatingSearch.classList.remove("visible");
     }
+
 }
 
 window.addEventListener("scroll", () => {
@@ -1165,14 +1180,20 @@ window.addEventListener("scroll", () => {
     const currentScrollY = window.scrollY;
     const scrollDifference = currentScrollY - lastScrollY;
 
-    // 페이지 상단에서는 고정 검색창을 표시하지 않음
-    if(currentScrollY < 220){
+    /*
+       중요:
+       검색창에 포커스가 있으면
+       키보드가 올라오면서 스크롤 위치가 바뀌어도
+       검색창을 숨기지 않음
+    */
 
-        floatingSearch.classList.remove("visible");
-
-    }else if(floatingSearchFocused){
+    if(floatingSearchFocused){
 
         showFloatingSearch();
+
+    }else if(currentScrollY < 220){
+
+        floatingSearch.classList.remove("visible");
 
     }else if(scrollDifference > 5){
 
@@ -1194,28 +1215,45 @@ window.addEventListener("scroll", () => {
    검색창 동기화
 ========================= */
 
+/* 기본 검색창 입력 */
+
 originalSearch.addEventListener("input", () => {
+
     floatingSearchInput.value = originalSearch.value;
+
 });
 
+/* 상단 검색창 입력 */
+
 floatingSearchInput.addEventListener("input", () => {
+
     originalSearch.value = floatingSearchInput.value;
+
     searchByDate();
+
 });
+
+/* 상단 검색창 포커스 */
 
 floatingSearchInput.addEventListener("focus", () => {
 
     floatingSearchFocused = true;
+
     showFloatingSearch();
 
 });
+
+/* 상단 검색창 포커스 해제 */
 
 floatingSearchInput.addEventListener("blur", () => {
 
     floatingSearchFocused = false;
 
+    // 페이지 상단에 있다면 상단 검색창 숨김
     if(window.scrollY < 220){
+
         floatingSearch.classList.remove("visible");
+
     }
 
 });
@@ -1294,11 +1332,15 @@ async function loadVideos(){
             etcPromise
         ]);
 
+        /* 그룹 영상 */
+
         groupVideos = groupData.map(video => ({
             ...video,
             videoId: getVideoId(video.videoId),
             dataType: "group"
         }));
+
+        /* 멤버 영상 */
 
         memberVideos = [];
 
@@ -1317,6 +1359,8 @@ async function loadVideos(){
             });
 
         });
+
+        /* 기타 영상 */
 
         etcVideos = etcData.map(video => ({
             ...video,
