@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -140,7 +141,7 @@ body{
 }
 
 /* =========================
-   날짜 검색
+   통합 검색
 ========================= */
 
 .search-area{
@@ -469,13 +470,13 @@ body{
 
     </div>
 
-    <!-- 날짜 검색 -->
+    <!-- 통합 검색 -->
     <div class="search-area">
         <input
             id="dateSearch"
             type="text"
-            placeholder="날짜 검색 · 예: 250224"
-            aria-label="날짜 검색"
+            placeholder="날짜 · 앨범 · 제목 · 멤버 · 콘텐츠 검색"
+            aria-label="영상 통합 검색"
             oninput="searchByDate()"
         >
     </div>
@@ -542,7 +543,7 @@ let etcVideos = [];
 let currentType = "all";
 let currentAlbum = "all";
 let currentMember = "all";
-let currentDate = "";
+let currentSearch = "";
 let currentSort = "newest";
 
 /* =========================
@@ -752,23 +753,72 @@ function renderVideos(videos){
 }
 
 /* =========================
-   날짜 필터
+   검색어 정규화
 ========================= */
 
-function filterByDate(videos){
+function normalizeSearchText(value){
 
-    if(currentDate === ""){
+    return String(value ?? "")
+        .normalize("NFKC")
+        .toLocaleLowerCase()
+        .replace(/[\s\p{P}\p{S}]/gu, "");
+}
+
+/* =========================
+   통합 검색 필터
+========================= */
+
+function filterBySearch(videos){
+
+    if(currentSearch === ""){
+        return videos;
+    }
+
+    const keyword = normalizeSearchText(currentSearch);
+
+    const isDateSearch = /^[\d\s./-]+$/.test(currentSearch);
+    const searchDigits = isDateSearch
+        ? currentSearch.replace(/\D/g, "")
+        : "";
+
+    if(keyword === "" && searchDigits === ""){
         return videos;
     }
 
     return videos.filter(video => {
 
-        const compactDate = String(video.date || "")
-            .replace(/-/g, "")
-            .replace(/\./g, "")
-            .replace(/\//g, "");
+        const searchableFields = [
+            video.member,
+            video.album,
+            video.title,
+            video.content,
+            video.date,
+            video.broadcaster,
+            video.program,
+            video.type,
+            video.videoId
+        ];
 
-        return compactDate.includes(currentDate);
+        const combinedText = normalizeSearchText(
+            searchableFields.filter(Boolean).join(" ")
+        );
+
+        const textMatch = keyword !== "" &&
+            combinedText.includes(keyword);
+
+        const dateDigits = String(video.date || "")
+            .replace(/\D/g, "");
+
+        const shortDate = dateDigits.length === 8
+            ? dateDigits.slice(2)
+            : dateDigits;
+
+        const dateMatch = searchDigits !== "" && (
+            dateDigits.includes(searchDigits) ||
+            shortDate.includes(searchDigits)
+        );
+
+        return textMatch || dateMatch;
     });
 }
 
@@ -848,7 +898,12 @@ function applyFilters(){
 
     }
 
-    filtered = filterByDate(filtered);
+    /* 통합 검색 */
+
+    filtered = filterBySearch(filtered);
+
+    /* 정렬 */
+
     filtered = sortByDate(filtered);
 
     renderVideos(filtered);
@@ -972,16 +1027,15 @@ function showMember(member){
 }
 
 /* =========================
-   날짜 검색
+   통합 검색
 ========================= */
 
 function searchByDate(){
 
-    currentDate = document
+    currentSearch = document
         .getElementById("dateSearch")
         .value
-        .trim()
-        .replace(/[-./\s]/g, "");
+        .trim();
 
     applyFilters();
 }
