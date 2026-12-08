@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -46,16 +47,6 @@ body {
     background: #fff;
 }
 
-/* 이미지 */
-
-.image {
-    width: 100%;
-    display: block;
-    border-radius: 18px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
-    margin-bottom: 26px;
-}
-
 /* 원클릭 제목 */
 
 .stream-title {
@@ -70,7 +61,7 @@ body {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 7px;
-    margin-bottom: 16px;
+    margin-bottom: 0;
 }
 
 .service-tab {
@@ -84,6 +75,11 @@ body {
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
     -webkit-tap-highlight-color: transparent;
+    transition: background .2s, transform .15s;
+}
+
+.service-tab:active {
+    transform: scale(.96);
 }
 
 .service-tab.active {
@@ -91,14 +87,87 @@ body {
     color: #222;
 }
 
-/* 탭 콘텐츠 */
+/* 스밍리스트 이미지 */
 
-.tab-panel {
-    display: none;
+.image {
+    width: 100%;
+    display: block;
+    border-radius: 18px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+    margin-top: 28px;
+    margin-bottom: 26px;
 }
 
-.tab-panel.active {
-    display: block;
+/* =========================
+   FLOATING OVERLAY
+========================= */
+
+.stream-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    background: rgba(0, 0, 0, .48);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .22s ease, visibility .22s ease;
+}
+
+.stream-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* 플로팅 패널 */
+
+.stream-popup {
+    width: 100%;
+    max-width: 388px;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 20px;
+    border-radius: 22px;
+    background: #f5f6f8;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, .18);
+    transform: translateY(15px) scale(.97);
+    transition: transform .22s ease;
+}
+
+.stream-overlay.active .stream-popup {
+    transform: translateY(0) scale(1);
+}
+
+/* 패널 상단 */
+
+.popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.popup-title {
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.popup-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: #555;
+    font-size: 21px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
 
 /* 스밍 버튼 */
@@ -190,6 +259,16 @@ body {
     line-height: 1.6;
 }
 
+/* 패널 콘텐츠 전환 */
+
+.popup-content {
+    display: none;
+}
+
+.popup-content.active {
+    display: block;
+}
+
 /* =========================
    FIXED BOTTOM NAVIGATION
 ========================= */
@@ -270,89 +349,10 @@ body {
     <!-- 서비스 탭 -->
 
     <div class="service-tabs">
-        <button class="service-tab active" data-tab="melon">멜론</button>
+        <button class="service-tab" data-tab="melon">멜론</button>
         <button class="service-tab" data-tab="genie">지니</button>
         <button class="service-tab" data-tab="bugs">벅스</button>
         <button class="service-tab" data-tab="radio">라디오</button>
-    </div>
-
-    <!-- 멜론 -->
-
-    <div class="tab-panel active" id="melon">
-
-        <div class="stream-grid">
-
-            <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,603284438,601332163,600320356,603038071"
-               class="stream-box">
-                1번
-            </a>
-
-            <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,602733454,601332163,39161085,602313595"
-               class="stream-box">
-                2번
-            </a>
-
-            <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,603284438,601332163,600320356,602733454"
-               class="stream-box">
-                3번
-            </a>
-
-            <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,603284438,601332163,39161085"
-               class="stream-box">
-                4번
-            </a>
-
-        </div>
-
-    </div>
-
-    <!-- 지니 -->
-
-    <div class="tab-panel" id="genie">
-        <button class="service-placeholder" type="button">
-            지니 음원 바로가기
-        </button>
-    </div>
-
-    <!-- 벅스 -->
-
-    <div class="tab-panel" id="bugs">
-        <button class="service-placeholder" type="button">
-            벅스 음원 바로가기
-        </button>
-    </div>
-
-    <!-- 라디오 -->
-
-    <div class="tab-panel" id="radio">
-
-        <div class="radio-grid">
-
-            <a class="radio-box"
-               href="sms:%238910?body=%ED%95%98%EC%B8%A0%ED%88%AC%ED%95%98%EC%B8%A0%EC%9D%98%20Lemon%20Tang%20%EC%8B%A0%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4!">
-                KBS
-                <span>#8910</span>
-            </a>
-
-            <a class="radio-box"
-               href="sms:%238000?body=%ED%95%98%EC%B8%A0%ED%88%AC%ED%95%98%EC%B8%A0%EC%9D%98%20Lemon%20Tang%20%EC%8B%A0%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4!">
-                MBC
-                <span>#8000</span>
-            </a>
-
-            <a class="radio-box"
-               href="sms:%231077?body=%ED%95%98%EC%B8%A0%ED%88%AC%ED%95%98%EC%B8%A0%EC%9D%98%20Lemon%20Tang%20%EC%8B%A0%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4!">
-                SBS
-                <span>#1077</span>
-            </a>
-
-        </div>
-
-        <div class="radio-guide">
-            <strong>신청 문구</strong><br>
-            하츠투하츠의 Lemon Tang 신청합니다!
-        </div>
-
     </div>
 
     <!-- 스밍리스트 이미지 -->
@@ -362,6 +362,111 @@ body {
         alt="아이코닉하트 코리안버전 스밍리스트"
         class="image"
     >
+
+</div>
+
+<!-- =========================
+     FLOATING OVERLAY
+========================= -->
+
+<div class="stream-overlay" id="streamOverlay">
+
+    <div class="stream-popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+
+        <!-- 패널 상단 -->
+
+        <div class="popup-header">
+            <div class="popup-title" id="popupTitle">멜론 스밍</div>
+
+            <button class="popup-close" id="popupClose" type="button" aria-label="닫기">
+                ×
+            </button>
+        </div>
+
+        <!-- 멜론 -->
+
+        <div class="popup-content" id="melon">
+
+            <div class="stream-grid">
+
+                <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,603284438,601332163,600320356,603038071"
+                   class="stream-box">
+                    1번
+                </a>
+
+                <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,602733454,601332163,39161085,602313595"
+                   class="stream-box">
+                    2번
+                </a>
+
+                <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,603284438,601332163,600320356,602733454"
+                   class="stream-box">
+                    3번
+                </a>
+
+                <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,603284438,601332163,39161085"
+                   class="stream-box">
+                    4번
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- 지니 -->
+
+        <div class="popup-content" id="genie">
+
+            <button class="service-placeholder" type="button">
+                지니 음원 바로가기
+            </button>
+
+        </div>
+
+        <!-- 벅스 -->
+
+        <div class="popup-content" id="bugs">
+
+            <button class="service-placeholder" type="button">
+                벅스 음원 바로가기
+            </button>
+
+        </div>
+
+        <!-- 라디오 -->
+
+        <div class="popup-content" id="radio">
+
+            <div class="radio-grid">
+
+                <a class="radio-box"
+                   href="sms:%238910?body=%ED%95%98%EC%B8%A0%ED%88%AC%ED%95%98%EC%B8%A0%EC%9D%98%20Lemon%20Tang%20%EC%8B%A0%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4!">
+                    KBS
+                    <span>#8910</span>
+                </a>
+
+                <a class="radio-box"
+                   href="sms:%238000?body=%ED%95%98%EC%B8%A0%ED%88%AC%ED%95%98%EC%B8%A0%EC%9D%98%20Lemon%20Tang%20%EC%8B%A0%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4!">
+                    MBC
+                    <span>#8000</span>
+                </a>
+
+                <a class="radio-box"
+                   href="sms:%231077?body=%ED%95%98%EC%B8%A0%ED%88%AC%ED%95%98%EC%B8%A0%EC%9D%98%20Lemon%20Tang%20%EC%8B%A0%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4!">
+                    SBS
+                    <span>#1077</span>
+                </a>
+
+            </div>
+
+            <div class="radio-guide">
+                <strong>신청 문구</strong><br>
+                하츠투하츠의 Lemon Tang 신청합니다!
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 
@@ -376,24 +481,81 @@ body {
 </nav>
 
 <script>
-/* 서비스 탭 전환 */
+
+/* =========================
+   FLOATING PANEL CONTROL
+========================= */
 
 const serviceTabs = document.querySelectorAll(".service-tab");
-const tabPanels = document.querySelectorAll(".tab-panel");
+const streamOverlay = document.getElementById("streamOverlay");
+const popupClose = document.getElementById("popupClose");
+const popupTitle = document.getElementById("popupTitle");
+const popupContents = document.querySelectorAll(".popup-content");
+
+const serviceNames = {
+    melon: "멜론 스밍",
+    genie: "지니 스밍",
+    bugs: "벅스 스밍",
+    radio: "라디오 신청"
+};
+
+/* 탭 클릭 시 패널 열기 */
 
 serviceTabs.forEach(tab => {
     tab.addEventListener("click", () => {
+
         const target = tab.dataset.tab;
 
         serviceTabs.forEach(item => {
             item.classList.toggle("active", item === tab);
         });
 
-        tabPanels.forEach(panel => {
-            panel.classList.toggle("active", panel.id === target);
+        popupContents.forEach(content => {
+            content.classList.toggle("active", content.id === target);
         });
+
+        popupTitle.textContent = serviceNames[target];
+
+        streamOverlay.classList.add("active");
+        document.body.style.overflow = "hidden";
     });
 });
+
+/* 패널 닫기 */
+
+function closePopup() {
+    streamOverlay.classList.remove("active");
+    document.body.style.overflow = "";
+
+    serviceTabs.forEach(tab => {
+        tab.classList.remove("active");
+    });
+
+    popupContents.forEach(content => {
+        content.classList.remove("active");
+    });
+}
+
+/* X 버튼 */
+
+popupClose.addEventListener("click", closePopup);
+
+/* 패널 바깥 클릭 */
+
+streamOverlay.addEventListener("click", event => {
+    if (event.target === streamOverlay) {
+        closePopup();
+    }
+});
+
+/* ESC 키 */
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && streamOverlay.classList.contains("active")) {
+        closePopup();
+    }
+});
+
 </script>
 
 </body>
