@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -140,6 +141,69 @@ body{
 }
 
 /* =========================
+   FLOATING SEARCH
+========================= */
+
+.floating-search{
+    position:fixed;
+    top:10px;
+    left:50%;
+    z-index:1000;
+
+    width:calc(100% - 32px);
+    max-width:868px;
+
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+
+    transform:translate(-50%,-150%);
+
+    transition:
+        transform .25s ease,
+        opacity .2s ease,
+        visibility .2s ease;
+}
+
+.floating-search.visible{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transform:translate(-50%,0);
+}
+
+.floating-search .search-area{
+    padding:5px;
+    background:rgba(255,255,255,.96);
+    border:1px solid #e5e5e5;
+    border-radius:12px;
+    box-shadow:0 3px 14px rgba(0,0,0,.12);
+}
+
+.floating-search input{
+    display:block;
+    width:100%;
+    min-width:0;
+    padding:10px 12px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    background:#fff;
+    color:#333;
+    font-family:inherit;
+    font-size:16px;
+    outline:none;
+}
+
+.floating-search input:focus{
+    border-color:#89CFF0;
+}
+
+.floating-search input::placeholder{
+    color:#aaa;
+    font-size:.8rem;
+}
+
+/* =========================
    SORT BUTTON
 ========================= */
 
@@ -225,8 +289,6 @@ body{
     padding:12px 13px 13px;
 }
 
-/* 이름 */
-
 .content-category{
     margin-bottom:5px;
     color:#70b9d8;
@@ -234,8 +296,6 @@ body{
     font-weight:600;
     line-height:1.3;
 }
-
-/* 제목 */
 
 .content-title{
     margin-bottom:5px;
@@ -248,8 +308,6 @@ body{
     -webkit-box-orient:vertical;
     overflow:hidden;
 }
-
-/* 날짜 */
 
 .content-date{
     color:#999;
@@ -321,6 +379,21 @@ body{
 </head>
 
 <body>
+
+<!-- 플로팅 검색창 -->
+<div
+    class="floating-search"
+    id="floatingSearch"
+>
+    <div class="search-area">
+        <input
+            type="text"
+            id="floatingContentSearch"
+            placeholder="검색"
+            aria-label="외부 콘텐츠 플로팅 검색"
+        >
+    </div>
+</div>
 
 <div class="content-inner">
 
@@ -475,6 +548,8 @@ let currentCategory = "전체";
 
 let currentSort = "newest";
 
+let currentSearch = "";
+
 /* =========================
    ELEMENTS
 ========================= */
@@ -484,6 +559,12 @@ const contentArea =
 
 const contentSearch =
     document.getElementById("contentSearch");
+
+const floatingSearch =
+    document.getElementById("floatingSearch");
+
+const floatingContentSearch =
+    document.getElementById("floatingContentSearch");
 
 /* =========================
    HTML ESCAPE
@@ -529,6 +610,22 @@ const MEMBER_ALIAS_GROUPS = [
     ["예온"]
 
 ];
+
+/* =========================
+   SEARCH SYNC
+========================= */
+
+function updateSearch(value){
+
+    currentSearch = value;
+
+    contentSearch.value = value;
+
+    floatingContentSearch.value = value;
+
+    renderContents();
+
+}
 
 /* =========================
    CATEGORY
@@ -610,14 +707,14 @@ function matchesSearch(item,keyword){
 function getFilteredContents(){
 
     const keyword =
-        normalizeSearchText(contentSearch.value);
+        normalizeSearchText(currentSearch);
 
     const isDateSearch =
-        /^[\d\s./-]+$/.test(contentSearch.value.trim());
+        /^[\d\s./-]+$/.test(currentSearch.trim());
 
     const searchDigits =
         isDateSearch
-            ? contentSearch.value.replace(/\D/g,"")
+            ? currentSearch.replace(/\D/g,"")
             : "";
 
     let result =
@@ -817,7 +914,16 @@ document
 
 contentSearch.addEventListener(
     "input",
-    renderContents
+    () => {
+        updateSearch(contentSearch.value);
+    }
+);
+
+floatingContentSearch.addEventListener(
+    "input",
+    () => {
+        updateSearch(floatingContentSearch.value);
+    }
 );
 
 /* =========================
@@ -846,6 +952,93 @@ document
         });
 
     });
+
+/* =========================
+   FLOATING SEARCH CONTROL
+========================= */
+
+let lastScrollY = window.scrollY;
+
+let floatingSearchFocused = false;
+
+function showFloatingSearch(){
+
+    floatingSearch.classList.add("visible");
+
+}
+
+function hideFloatingSearch(){
+
+    if(floatingSearchFocused){
+        return;
+    }
+
+    floatingSearch.classList.remove("visible");
+
+}
+
+/* 검색창 포커스 유지 */
+
+floatingContentSearch.addEventListener("focus",() => {
+
+    floatingSearchFocused = true;
+
+    showFloatingSearch();
+
+});
+
+/* 검색창에서 포커스가 빠졌을 때 */
+
+floatingContentSearch.addEventListener("blur",() => {
+
+    floatingSearchFocused = false;
+
+    if(window.scrollY < 220){
+
+        hideFloatingSearch();
+
+    }
+
+});
+
+/* 스크롤 방향에 따라 표시 */
+
+window.addEventListener("scroll",() => {
+
+    const currentScrollY = window.scrollY;
+
+    const scrollDifference =
+        currentScrollY - lastScrollY;
+
+    /*
+     * 입력 중에는 스크롤 위치와 관계없이
+     * 플로팅 검색창을 계속 표시
+     */
+
+    if(
+        floatingSearchFocused ||
+        document.activeElement === floatingContentSearch
+    ){
+
+        showFloatingSearch();
+
+    }else if(currentScrollY < 220){
+
+        hideFloatingSearch();
+
+    }else if(scrollDifference > 5){
+
+        hideFloatingSearch();
+
+    }else if(scrollDifference < -5){
+
+        showFloatingSearch();
+
+    }
+
+    lastScrollY = currentScrollY;
+
+},{passive:true});
 
 /* =========================
    LOAD JSON
