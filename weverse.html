@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -278,6 +279,63 @@ body{
     text-align:center;
 }
 
+/* 플로팅 검색창 */
+
+.floating-search{
+    position:fixed;
+    top:10px;
+    left:50%;
+    z-index:1000;
+    width:calc(100% - 32px);
+    max-width:868px;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transform:translate(-50%,-150%);
+    transition:
+        transform .25s ease,
+        opacity .2s ease,
+        visibility .2s ease;
+}
+
+.floating-search.visible{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transform:translate(-50%,0);
+}
+
+.floating-search .search-area{
+    padding:5px;
+    background:rgba(255,255,255,.96);
+    border:1px solid #e5e5e5;
+    border-radius:12px;
+    box-shadow:0 3px 14px rgba(0,0,0,.12);
+}
+
+.floating-search input{
+    display:block;
+    width:100%;
+    min-width:0;
+    padding:10px 12px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    background:#fff;
+    color:#222;
+    font-family:inherit;
+    font-size:16px;
+    outline:none;
+}
+
+.floating-search input:focus{
+    border-color:#89CFF0;
+}
+
+.floating-search input::placeholder{
+    color:#aaa;
+    font-size:.8rem;
+}
+
 /* 모바일 */
 
 @media(max-width:600px){
@@ -439,6 +497,23 @@ body{
 
 </main>
 
+<!-- 플로팅 검색창 -->
+
+<div class="floating-search" id="floatingSearch">
+
+    <div class="search-area">
+
+        <input
+            type="text"
+            id="floatingContentSearch"
+            placeholder="검색"
+            aria-label="위버스 라이브 플로팅 검색"
+        >
+
+    </div>
+
+</div>
+
 <script>
 
 /* 설정 */
@@ -455,6 +530,12 @@ const contentArea =
 
 const contentSearch =
     document.getElementById("contentSearch");
+
+const floatingSearch =
+    document.getElementById("floatingSearch");
+
+const floatingContentSearch =
+    document.getElementById("floatingContentSearch");
 
 const sortButtons =
     document.querySelectorAll(".sort-button");
@@ -489,6 +570,110 @@ function normalizeDateSearch(value){
         .replace(/\D/g, "");
 
 }
+
+/* 검색 동기화 */
+
+function updateSearch(value){
+
+    contentSearch.value = value;
+
+    floatingContentSearch.value = value;
+
+    render();
+
+}
+
+/* 기존 검색창 입력 */
+
+contentSearch.addEventListener("input", () => {
+
+    updateSearch(contentSearch.value);
+
+});
+
+/* 플로팅 검색창 입력 */
+
+floatingContentSearch.addEventListener("input", () => {
+
+    updateSearch(floatingContentSearch.value);
+
+});
+
+/* 플로팅 검색창 스크롤 제어 */
+
+let lastScrollY = window.scrollY;
+
+let floatingSearchFocused = false;
+
+function showFloatingSearch(){
+
+    floatingSearch.classList.add("visible");
+
+}
+
+function hideFloatingSearch(){
+
+    if(floatingSearchFocused) return;
+
+    floatingSearch.classList.remove("visible");
+
+}
+
+/* 플로팅 검색창 포커스 */
+
+floatingContentSearch.addEventListener("focus", () => {
+
+    floatingSearchFocused = true;
+
+    showFloatingSearch();
+
+});
+
+floatingContentSearch.addEventListener("blur", () => {
+
+    floatingSearchFocused = false;
+
+    if(window.scrollY < 220){
+
+        hideFloatingSearch();
+
+    }
+
+});
+
+/* 스크롤 방향 감지 */
+
+window.addEventListener("scroll", () => {
+
+    const currentScrollY = window.scrollY;
+
+    const scrollDifference =
+        currentScrollY - lastScrollY;
+
+    if(
+        floatingSearchFocused ||
+        document.activeElement === floatingContentSearch
+    ){
+
+        showFloatingSearch();
+
+    }else if(currentScrollY < 220){
+
+        hideFloatingSearch();
+
+    }else if(scrollDifference > 5){
+
+        hideFloatingSearch();
+
+    }else if(scrollDifference < -5){
+
+        showFloatingSearch();
+
+    }
+
+    lastScrollY = currentScrollY;
+
+}, {passive:true});
 
 /* JSON 불러오기 */
 
@@ -560,13 +745,6 @@ categoryButtons.forEach(button => {
     });
 
 });
-
-/* 통합 검색 */
-
-contentSearch.addEventListener(
-    "input",
-    render
-);
 
 /* 정렬 */
 
