@@ -25,28 +25,6 @@ body {
     padding: 24px 16px calc(90px + env(safe-area-inset-bottom, 0px));
 }
 
-/* 홈으로 돌아가기 */
-
-.back-btn {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 44px;
-    margin-bottom: 22px;
-    padding: 0 12px;
-    border-radius: 10px;
-    color: #666;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.back-btn:hover {
-    background: #fff;
-}
-
 /* 원클릭 제목 */
 
 .stream-title {
@@ -287,6 +265,13 @@ body {
     box-shadow: 0 -3px 14px rgba(0, 0, 0, .06);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    transition: transform .25s ease, opacity .2s ease;
+}
+
+.bottom-nav.hidden {
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
 }
 
 .bottom-nav a {
@@ -326,19 +311,18 @@ body {
         font-size: .68rem;
     }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .bottom-nav {
+        transition: none;
+    }
+}
 </style>
 </head>
 
 <body>
 
 <div class="container">
-
-    <!-- 홈으로 돌아가기 -->
-
-    <a href="index.html" class="back-btn" aria-label="홈으로 돌아가기">
-        <span>←</span>
-        <span>홈으로 돌아가기</span>
-    </a>
 
     <!-- 원클릭 영역 -->
 
@@ -555,6 +539,48 @@ document.addEventListener("keydown", event => {
         closePopup();
     }
 });
+
+/* =========================
+   하단 메뉴 스크롤 제어
+========================= */
+
+const bottomNav = document.querySelector(".bottom-nav");
+
+let lastScrollY = window.scrollY;
+let scrollStopTimer = null;
+
+function showBottomNav() {
+    bottomNav.classList.remove("hidden");
+}
+
+function hideBottomNav() {
+    bottomNav.classList.add("hidden");
+}
+
+window.addEventListener("scroll", () => {
+
+    const currentScrollY = window.scrollY;
+    const difference = currentScrollY - lastScrollY;
+
+    clearTimeout(scrollStopTimer);
+
+    if (streamOverlay.classList.contains("active")) {
+        showBottomNav();
+    } else if (currentScrollY <= 10) {
+        showBottomNav();
+    } else if (difference > 5) {
+        hideBottomNav();
+    } else if (difference < -5) {
+        showBottomNav();
+    }
+
+    lastScrollY = currentScrollY;
+
+    scrollStopTimer = setTimeout(() => {
+        showBottomNav();
+    }, 200);
+
+}, { passive: true });
 
 </script>
 
