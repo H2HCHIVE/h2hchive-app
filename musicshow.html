@@ -166,46 +166,55 @@ body{
     font-size:.8rem;
 }
 
-/* 플로팅 검색창 */
+/* 플로팅 검색창 - 다른 페이지와 통일 */
 
 .floating-search{
     position:fixed;
-    top:0;
-    left:0;
-    right:0;
+    top:10px;
+    left:50%;
     z-index:1000;
 
-    width:100%;
-    max-width:900px;
-    margin:0 auto;
-
-    padding:calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;
-
-    background:rgba(245,246,248,.94);
-    backdrop-filter:blur(12px);
-    -webkit-backdrop-filter:blur(12px);
+    width:calc(100% - 32px);
+    max-width:868px;
 
     opacity:0;
     visibility:hidden;
     pointer-events:none;
-    transform:translateY(-110%);
+
+    transform:translate(-50%,-150%);
 
     transition:
         transform .25s ease,
         opacity .2s ease,
-        visibility .25s ease;
+        visibility .2s ease;
 }
 
 .floating-search.visible{
     opacity:1;
     visibility:visible;
     pointer-events:auto;
-    transform:translateY(0);
+    transform:translate(-50%,0);
 }
 
 .floating-search-inner{
     width:100%;
-    padding:0;
+    padding:5px;
+
+    background:rgba(255,255,255,.96);
+    border:1px solid #e5e5e5;
+    border-radius:12px;
+    box-shadow:0 3px 14px rgba(0,0,0,.12);
+}
+
+#floatingDateSearch{
+    padding:10px 12px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    background:#fff;
+}
+
+#floatingDateSearch:focus{
+    border-color:#89CFF0;
 }
 
 /* 정렬 */
@@ -357,8 +366,7 @@ body{
     }
 
     .floating-search{
-        padding-left:12px;
-        padding-right:12px;
+        width:calc(100% - 24px);
     }
 
     .video-grid{
@@ -1152,12 +1160,6 @@ window.addEventListener("scroll", () => {
 
     const scrollDifference =
         currentScrollY - lastScrollY;
-
-    /*
-       검색창에 포커스가 있으면
-       키보드가 올라오면서 스크롤 위치가 바뀌어도
-       플로팅 검색창을 유지
-    */
 
     if(
         floatingSearchFocused ||
