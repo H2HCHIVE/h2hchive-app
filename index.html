@@ -252,70 +252,26 @@ body.menu-open {
 }
 
 /* =========================
-   RIGHT OVERLAY DRAWER
+   FULLSCREEN MENU
    ========================= */
 
 .fullscreen-menu {
     position: fixed;
     inset: 0;
     z-index: 20000;
-
-    display: flex;
-    justify-content: flex-end;
-
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
-
-    background: rgba(0, 0, 0, .35);
-
-    transition:
-        opacity .3s ease,
-        visibility .3s ease;
-
-    padding: 0;
-    overflow: hidden;
-}
-
-.fullscreen-menu.open {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
-}
-
-/* DRAWER PANEL */
-
-.fullscreen-menu-panel {
-    width: 82%;
-    max-width: 380px;
-    height: 100%;
-    height: 100dvh;
-
+    display: none;
     overflow-y: auto;
     overscroll-behavior: contain;
-
     background: #f5f6f8;
-
     padding:
         calc(20px + env(safe-area-inset-top, 0px))
         24px
         calc(24px + env(safe-area-inset-bottom, 0px));
-
-    border-radius: 22px 0 0 22px;
-
-    box-shadow: -8px 0 30px rgba(0,0,0,.12);
-
-    transform: translateX(100%);
-
-    transition:
-        transform .3s cubic-bezier(.22,.61,.36,1);
 }
 
-.fullscreen-menu.open .fullscreen-menu-panel {
-    transform: translateX(0);
+.fullscreen-menu.open {
+    display: block;
 }
-
-/* DRAWER HEADER */
 
 .fullscreen-menu-header {
     display: flex;
@@ -329,30 +285,22 @@ body.menu-open {
     width: 42px;
     height: 42px;
     flex-shrink: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     border: none;
     border-radius: 50%;
-
     background: #fff;
     color: #222;
-
     font-family: inherit;
     font-size: 26px;
-
     cursor: pointer;
 }
-
-/* MENU LIST */
 
 .fullscreen-menu-list {
     display: flex;
     flex-direction: column;
     gap: 10px;
-
     max-width: 420px;
     margin: 0 auto;
 }
@@ -360,29 +308,21 @@ body.menu-open {
 .fullscreen-menu-item {
     width: 100%;
     min-height: 58px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-
     padding: 0 17px;
-
     border: none;
     border-radius: 15px;
-
     background: #fff;
     color: #222;
-
     text-align: left;
     text-decoration: none;
-
     font-family: inherit;
     font-size: .96rem;
     font-weight: 700;
-
     cursor: pointer;
-
     box-shadow: 0 3px 10px rgba(0,0,0,.04);
 }
 
@@ -390,33 +330,27 @@ body.menu-open {
     transform: scale(.99);
 }
 
-/* OFFICIAL SNS */
+/* 공식 계정은 항상 열린 상태 */
 
 .fullscreen-sns {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
-
     padding: 16px 8px;
-
     border-radius: 15px;
     background: #fff;
 }
 
 .fullscreen-sns a {
     min-width: 0;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 8px;
-
     padding: 5px 0;
-
     color: #444;
     text-decoration: none;
-
     font-size: .72rem;
     font-weight: 600;
 }
@@ -428,29 +362,25 @@ body.menu-open {
 .fullscreen-sns img {
     width: 28px;
     height: 28px;
-
     display: block;
     object-fit: contain;
 }
 
-/* COPYRIGHT */
+/* 저작권 안내: 별도 버튼 없이 일반 문구로 표시 */
 
 .fullscreen-menu-copyright {
     max-width: 420px;
     margin: 18px auto 0;
     padding: 8px 2px;
-
     font-size: .76rem;
     line-height: 1.9;
     color: #777;
-
     overflow-wrap: anywhere;
 }
 
 .fullscreen-menu-copyright strong {
     display: block;
     margin-bottom: 5px;
-
     color: #444;
     font-size: .88rem;
     font-weight: 800;
@@ -465,26 +395,18 @@ body.menu-open {
     left: 24px;
     right: 24px;
     bottom: calc(66px + env(safe-area-inset-bottom, 0px));
-
     width: auto;
     min-height: 48px;
-
     background: rgba(255,255,255,.97);
     border: 1px solid rgba(137,207,240,.45);
     border-radius: 13px;
-
     box-shadow: 0 4px 12px rgba(0,0,0,.08);
-
     display: flex;
     align-items: center;
-
     padding: 7px 11px;
-
     z-index: 8000;
-
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-
     transition: opacity .25s ease, transform .25s ease;
 }
 
@@ -556,38 +478,27 @@ body.menu-open {
     left: 0;
     right: 0;
     bottom: 0;
-
     z-index: 9000;
-
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
-
     background: rgba(255,255,255,.97);
     border-top: 1px solid #e8e8e8;
-
     box-shadow: 0 -3px 14px rgba(0,0,0,.06);
-
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
 
 .bottom-nav a {
     min-width: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     text-align: center;
-
     min-height: 42px;
     padding: 0 2px;
-
     color: #777;
     text-decoration: none;
-
     font-size: .75rem;
     font-weight: 600;
     white-space: nowrap;
@@ -601,15 +512,12 @@ body.menu-open {
 
 .bottom-nav a.active::before {
     content: "";
-
     position: absolute;
     top: -6px;
     left: 28%;
     right: 28%;
-
     height: 3px;
     border-radius: 4px;
-
     background: #89CFF0;
 }
 
@@ -633,7 +541,7 @@ body.menu-open {
         bottom: calc(62px + env(safe-area-inset-bottom, 0px));
     }
 
-    .fullscreen-menu-panel {
+    .fullscreen-menu {
         padding-left: 20px;
         padding-right: 20px;
     }
@@ -644,15 +552,6 @@ body.menu-open {
 
     .todo-box {
         padding: 15px;
-    }
-}
-
-/* REDUCED MOTION */
-
-@media (prefers-reduced-motion: reduce) {
-    .fullscreen-menu,
-    .fullscreen-menu-panel {
-        transition: none;
     }
 }
 </style>
@@ -757,8 +656,7 @@ body.menu-open {
 
 </div>
 
-<!-- RIGHT OVERLAY DRAWER -->
-
+<!-- FULLSCREEN MENU -->
 <div
     class="fullscreen-menu"
     id="fullscreen-menu"
@@ -767,98 +665,92 @@ body.menu-open {
     aria-label="전체 메뉴"
     aria-hidden="true">
 
-    <div class="fullscreen-menu-panel">
+    <div class="fullscreen-menu-header">
+        <button
+            type="button"
+            class="fullscreen-menu-close"
+            id="close-fullscreen-menu"
+            aria-label="메뉴 닫기">
+            ×
+        </button>
+    </div>
 
-        <div class="fullscreen-menu-header">
-            <button
-                type="button"
-                class="fullscreen-menu-close"
-                id="close-fullscreen-menu"
-                aria-label="메뉴 닫기">
-                ×
-            </button>
+    <nav class="fullscreen-menu-list" aria-label="사이트 정보">
+
+        <div
+            style="
+                font-size: .96rem;
+                font-weight: 800;
+                padding: 4px 2px 0;
+            ">
+            공식 계정
         </div>
 
-        <nav class="fullscreen-menu-list" aria-label="사이트 정보">
+        <div class="fullscreen-sns" id="fullscreen-sns">
 
-            <div
-                style="
-                    font-size: .96rem;
-                    font-weight: 800;
-                    padding: 4px 2px 0;
-                ">
-                공식 계정
-            </div>
-
-            <div class="fullscreen-sns" id="fullscreen-sns">
-
-                <a
-                    href="https://www.instagram.com/hearts2hearts"
-                    target="_blank"
-                    rel="noopener noreferrer">
-                    <img
-                        src="instargram-logo.svg"
-                        alt="Instagram"
-                        onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/instagram.svg'">
-                    <span>Instagram</span>
-                </a>
-
-                <a
-                    href="https://x.com/Hearts2Hearts"
-                    target="_blank"
-                    rel="noopener noreferrer">
-                    <img
-                        src="x-logo.svg"
-                        alt="X"
-                        onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/x.svg'">
-                    <span>X</span>
-                </a>
-
-                <a
-                    href="https://youtube.com/@hearts2hearts.official"
-                    target="_blank"
-                    rel="noopener noreferrer">
-                    <img
-                        src="youtube-logo.svg"
-                        alt="YouTube"
-                        onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/youtube.svg'">
-                    <span>YouTube</span>
-                </a>
-
-                <a
-                    href="https://weverse.io/hearts2hearts/highlight"
-                    target="_blank"
-                    rel="noopener noreferrer">
-                    <img
-                        src="weverse-logo.svg"
-                        alt="Weverse"
-                        onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/weverse.svg'">
-                    <span>Weverse</span>
-                </a>
-
-            </div>
-
-            <a href="mailto:h2hchive0224@gmail.com" class="fullscreen-menu-item">
-                <span>문의 및 제보</span>
+            <a
+                href="https://www.instagram.com/hearts2hearts"
+                target="_blank"
+                rel="noopener noreferrer">
+                <img
+                    src="instargram-logo.svg"
+                    alt="Instagram"
+                    onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/instagram.svg'">
+                <span>Instagram</span>
             </a>
 
-        </nav>
+            <a
+                href="https://x.com/Hearts2Hearts"
+                target="_blank"
+                rel="noopener noreferrer">
+                <img
+                    src="x-logo.svg"
+                    alt="X"
+                    onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/x.svg'">
+                <span>X</span>
+            </a>
 
-        <div class="fullscreen-menu-copyright">
-            <strong>저작권 및 안내</strong>
-            본 페이지는 팬이 제작 &amp; 운영하는 비공식 팬페이지입니다.<br>
-            직접 제작한 자료를 제외한 모든 콘텐츠의 저작권은 소속사 및 각 콘텐츠의 권리자(방송사 등)에게 있습니다.
+            <a
+                href="https://youtube.com/@hearts2hearts.official"
+                target="_blank"
+                rel="noopener noreferrer">
+                <img
+                    src="youtube-logo.svg"
+                    alt="YouTube"
+                    onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/youtube.svg'">
+                <span>YouTube</span>
+            </a>
+
+            <a
+                href="https://weverse.io/hearts2hearts/highlight"
+                target="_blank"
+                rel="noopener noreferrer">
+                <img
+                    src="weverse-logo.svg"
+                    alt="Weverse"
+                    onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/weverse.svg'">
+                <span>Weverse</span>
+            </a>
+
         </div>
 
+        <a href="mailto:h2hchive0224@gmail.com" class="fullscreen-menu-item">
+            <span>문의 및 제보</span>
+        </a>
+
+    </nav>
+
+    <div class="fullscreen-menu-copyright">
+        <strong>저작권 및 안내</strong>
+        본 페이지는 팬이 제작 &amp; 운영하는 비공식 팬페이지입니다.<br>
+        직접 제작한 자료를 제외한 모든 콘텐츠의 저작권은 소속사 및 각 콘텐츠의 권리자(방송사 등)에게 있습니다.
     </div>
 
 </div>
 
 <!-- KST MINI PLAYER -->
-
 <div class="kst-player" id="kst-player">
     <div class="kst-player-info">
-
         <div class="kst-player-song">
             <div id="kst-player-title" class="kst-player-title">-</div>
             <div id="kst-player-number" class="kst-player-number">17 / 19</div>
@@ -869,12 +761,10 @@ body.menu-open {
         <div class="kst-player-progress">
             <div id="kst-player-progress-bar" class="kst-player-progress-bar"></div>
         </div>
-
     </div>
 </div>
 
 <!-- FIXED BOTTOM NAVIGATION -->
-
 <nav class="bottom-nav" aria-label="주요 메뉴">
     <a href="stream.html">스밍</a>
     <a href="schedule.html">일정</a>
@@ -887,7 +777,7 @@ body.menu-open {
 
 <script>
 /* =========================
-   RIGHT OVERLAY DRAWER
+   FULLSCREEN MENU
    ========================= */
 
 const fullscreenMenu = document.getElementById("fullscreen-menu");
@@ -897,34 +787,19 @@ const closeFullscreenMenu = document.getElementById("close-fullscreen-menu");
 function openMenu() {
     fullscreenMenu.classList.add("open");
     fullscreenMenu.setAttribute("aria-hidden", "false");
-
     document.body.classList.add("menu-open");
-
     closeFullscreenMenu.focus();
 }
 
 function closeMenu() {
     fullscreenMenu.classList.remove("open");
     fullscreenMenu.setAttribute("aria-hidden", "true");
-
     document.body.classList.remove("menu-open");
-
     openFullscreenMenu.focus();
 }
 
 openFullscreenMenu.addEventListener("click", openMenu);
-
 closeFullscreenMenu.addEventListener("click", closeMenu);
-
-/* 바깥 배경 터치 시 닫기 */
-
-fullscreenMenu.addEventListener("click", function (event) {
-    if (event.target === fullscreenMenu) {
-        closeMenu();
-    }
-});
-
-/* ESC 키로 닫기 */
 
 document.addEventListener("keydown", function (event) {
     if (
@@ -1357,7 +1232,6 @@ window.addEventListener("scroll", function () {
         kstPlayer.classList.remove("scrolling");
     }, 500);
 }, { passive: true });
-
 </script>
 
 </body>
