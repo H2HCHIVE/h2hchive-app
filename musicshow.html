@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -147,7 +148,8 @@ body{
     margin-bottom:8px;
 }
 
-#dateSearch{
+#dateSearch,
+#floatingDateSearch{
     display:block;
     width:100%;
     min-width:0;
@@ -161,13 +163,59 @@ body{
     outline:none;
 }
 
-#dateSearch:focus{
+#dateSearch:focus,
+#floatingDateSearch:focus{
     border-color:#89CFF0;
 }
 
-#dateSearch::placeholder{
+#dateSearch::placeholder,
+#floatingDateSearch::placeholder{
     color:#aaa;
     font-size:.8rem;
+}
+
+/* =========================
+   스크롤 방향 검색창
+========================= */
+
+.floating-search{
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    z-index:1000;
+
+    width:100%;
+    max-width:900px;
+    margin:0 auto;
+
+    padding:calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;
+
+    background:rgba(245,246,248,.94);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transform:translateY(-110%);
+
+    transition:
+        transform .25s ease,
+        opacity .2s ease,
+        visibility .25s ease;
+}
+
+.floating-search.visible{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transform:translateY(0);
+}
+
+.floating-search-inner{
+    width:100%;
+    padding:0;
 }
 
 /* =========================
@@ -332,6 +380,11 @@ body{
         padding-right:12px;
     }
 
+    .floating-search{
+        padding-left:12px;
+        padding-right:12px;
+    }
+
     .video-grid{
         gap:8px;
     }
@@ -453,7 +506,7 @@ body{
 
     </div>
 
-    <!-- 통합 검색 -->
+    <!-- 기본 검색창 -->
     <div class="search-area">
         <input
             id="dateSearch"
@@ -485,6 +538,19 @@ body{
 </div>
 </main>
 
+<!-- 스크롤 시 나타나는 검색창 -->
+<div class="floating-search" id="floatingSearch">
+    <div class="floating-search-inner">
+        <input
+            id="floatingDateSearch"
+            type="text"
+            placeholder="검색"
+            aria-label="영상 통합 검색"
+            autocomplete="off"
+        >
+    </div>
+</div>
+
 <script>
 /* =========================
    JSON 설정
@@ -513,7 +579,6 @@ const DATA_FILES = {
 
 const SEARCH_ALIAS_GROUPS = [
 
-    // 앨범
     ["The Chase", "더체이스"],
     ["STYLE", "스타일"],
     ["Pretty Please", "프리티 플리즈", "프플"],
@@ -523,7 +588,6 @@ const SEARCH_ALIAS_GROUPS = [
     ["ICONIC HEART", "아이코닉 하트", "아코하"],
     ["15-LOVE", "피프틴 러브", "핖틴럽", "핍틴럽"],
 
-    // 음악방송
     ["더쇼"],
     ["쇼챔피언", "쇼챔"],
     ["엠카운트다운", "엠카"],
@@ -531,7 +595,6 @@ const SEARCH_ALIAS_GROUPS = [
     ["음악중심", "음중"],
     ["인기가요", "인가"],
 
-    // 시상식
     ["MAMA", "마마"],
     ["MMA", "멜뮤"],
     ["AAA", "에이에이에", "아아아", "건전지"],
@@ -785,14 +848,12 @@ function matchesSearchAlias(keyword, combinedText){
 
         const normalizedTerms = group.map(normalizeSearchText);
 
-        // 입력한 검색어가 별칭 또는 정식 명칭과 일치하는지 확인
         const keywordMatches = normalizedTerms.includes(keyword);
 
         if(!keywordMatches){
             return false;
         }
 
-        // 영상 데이터에 같은 그룹의 정식 명칭 또는 별칭이 있는지 확인
         return normalizedTerms.some(term =>
             term && combinedText.includes(term)
         );
@@ -840,14 +901,11 @@ function filterBySearch(videos){
             searchableFields.filter(Boolean).join(" ")
         );
 
-        // 기존 영문 및 일반 검색
         const textMatch = keyword !== "" &&
             combinedText.includes(keyword);
 
-        // 한글 별칭 검색
         const aliasMatch = matchesSearchAlias(keyword, combinedText);
 
-        // 날짜 검색
         const dateDigits = String(video.date || "")
             .replace(/\D/g, "");
 
@@ -917,8 +975,6 @@ function applyFilters(){
 
     }
 
-    /* 그룹 앨범 */
-
     if(currentType === "group" && currentAlbum !== "all"){
 
         filtered = filtered.filter(video => {
@@ -930,8 +986,6 @@ function applyFilters(){
 
     }
 
-    /* 멤버 */
-
     if(currentType === "member" && currentMember !== "all"){
 
         filtered = filtered.filter(video =>
@@ -940,12 +994,7 @@ function applyFilters(){
 
     }
 
-    /* 통합 검색 */
-
     filtered = filterBySearch(filtered);
-
-    /* 정렬 */
-
     filtered = sortByDate(filtered);
 
     renderVideos(filtered);
@@ -1074,13 +1123,102 @@ function showMember(member){
 
 function searchByDate(){
 
-    currentSearch = document
-        .getElementById("dateSearch")
-        .value
-        .trim();
+    const originalInput = document.getElementById("dateSearch");
+    const floatingInput = document.getElementById("floatingDateSearch");
+
+    const activeInput = document.activeElement;
+
+    if(activeInput === floatingInput){
+        currentSearch = floatingInput.value.trim();
+        originalInput.value = floatingInput.value;
+    }else{
+        currentSearch = originalInput.value.trim();
+        floatingInput.value = originalInput.value;
+    }
 
     applyFilters();
 }
+
+/* =========================
+   스크롤 방향 검색창
+========================= */
+
+const floatingSearch = document.getElementById("floatingSearch");
+const originalSearch = document.getElementById("dateSearch");
+const floatingSearchInput = document.getElementById("floatingDateSearch");
+
+let lastScrollY = window.scrollY;
+let floatingSearchFocused = false;
+
+function showFloatingSearch(){
+    floatingSearch.classList.add("visible");
+}
+
+function hideFloatingSearch(){
+    if(!floatingSearchFocused){
+        floatingSearch.classList.remove("visible");
+    }
+}
+
+window.addEventListener("scroll", () => {
+
+    const currentScrollY = window.scrollY;
+    const scrollDifference = currentScrollY - lastScrollY;
+
+    // 페이지 상단에서는 고정 검색창을 표시하지 않음
+    if(currentScrollY < 220){
+
+        floatingSearch.classList.remove("visible");
+
+    }else if(floatingSearchFocused){
+
+        showFloatingSearch();
+
+    }else if(scrollDifference > 5){
+
+        // 아래로 스크롤하면 숨김
+        hideFloatingSearch();
+
+    }else if(scrollDifference < -5){
+
+        // 위로 스크롤하면 표시
+        showFloatingSearch();
+
+    }
+
+    lastScrollY = currentScrollY;
+
+}, {passive:true});
+
+/* =========================
+   검색창 동기화
+========================= */
+
+originalSearch.addEventListener("input", () => {
+    floatingSearchInput.value = originalSearch.value;
+});
+
+floatingSearchInput.addEventListener("input", () => {
+    originalSearch.value = floatingSearchInput.value;
+    searchByDate();
+});
+
+floatingSearchInput.addEventListener("focus", () => {
+
+    floatingSearchFocused = true;
+    showFloatingSearch();
+
+});
+
+floatingSearchInput.addEventListener("blur", () => {
+
+    floatingSearchFocused = false;
+
+    if(window.scrollY < 220){
+        floatingSearch.classList.remove("visible");
+    }
+
+});
 
 /* =========================
    정렬
@@ -1156,15 +1294,11 @@ async function loadVideos(){
             etcPromise
         ]);
 
-        /* 그룹 영상 */
-
         groupVideos = groupData.map(video => ({
             ...video,
             videoId: getVideoId(video.videoId),
             dataType: "group"
         }));
-
-        /* 멤버 영상 */
 
         memberVideos = [];
 
@@ -1183,8 +1317,6 @@ async function loadVideos(){
             });
 
         });
-
-        /* 기타 영상 */
 
         etcVideos = etcData.map(video => ({
             ...video,
