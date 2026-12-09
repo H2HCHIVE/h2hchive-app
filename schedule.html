@@ -276,18 +276,24 @@ body.picker-open { overflow: hidden; }
 .filter-buttons button {
     min-height: 34px;
     border: none;
-    background: transparent;
+    background: #fff;
     padding: 6px 10px;
     border-radius: 8px;
     font-size: .8rem;
     cursor: pointer;
     flex-shrink: 0;
     color: #222;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
 }
 
 .filter-buttons button.active {
     background: #222;
     color: #fff;
+    box-shadow: none;
+}
+
+.filter-buttons button:active {
+    opacity: .6;
 }
 
 .filter-buttons button:active { opacity: .6; }
@@ -578,7 +584,7 @@ body.picker-open { overflow: hidden; }
 
     <div class="tabs">
         <div class="tab active" onclick="setTab('calendar', this)">📅 캘린더</div>
-        <div class="tab" onclick="setTab('list', this)">📋 월별 일정</div>
+        <div class="tab" onclick="setTab('list', this)">📋 상세 일정</div>
         <div class="tab" onclick="setTab('yearly', this)">🗓 연간 일정</div>
     </div>
 
