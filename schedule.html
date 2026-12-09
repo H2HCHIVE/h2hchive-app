@@ -90,6 +90,8 @@ body.picker-open {
     background: #e6f5fc;
 }
 
+/* 이전 달 / 다음 달 버튼 */
+
 .btn {
     flex-shrink: 0;
     width: 42px;
@@ -97,8 +99,15 @@ body.picker-open {
     font-size: 1.5rem;
     border: none;
     border-radius: 10px;
-    background: #fff;
+    background: transparent;
     cursor: pointer;
+    color: #222;
+    padding: 0;
+}
+
+.btn:active {
+    background: transparent;
+    opacity: .5;
 }
 
 /* 연도·월 선택창 */
@@ -292,20 +301,27 @@ body.picker-open {
     flex-shrink: 0;
 }
 
+/* 이모지 필터 버튼 */
+
 .filter-buttons button {
     min-height: 34px;
     border: none;
-    background: #fff;
+    background: transparent;
     padding: 6px 10px;
     border-radius: 8px;
     font-size: .8rem;
     cursor: pointer;
     flex-shrink: 0;
+    color: #222;
 }
 
 .filter-buttons button.active {
     background: #222;
     color: #fff;
+}
+
+.filter-buttons button:active {
+    opacity: .6;
 }
 
 /* 요일 */
@@ -526,9 +542,7 @@ body.picker-open {
     box-shadow: 0 2px 8px rgba(0,0,0,.05);
 }
 
-/* =========================
-   FIXED BOTTOM NAVIGATION
-   ========================= */
+/* 하단 메뉴 */
 
 .bottom-nav {
     position: fixed;
@@ -758,9 +772,7 @@ body.picker-open {
 </nav>
 
 <script>
-/* ==========================================
-   기본 상태
-========================================== */
+/* 기본 상태 */
 
 let date = new Date();
 let data = {};
@@ -771,9 +783,7 @@ let memberFilter = 'all';
 let pickerYear = date.getFullYear();
 let pickerMonth = date.getMonth();
 
-/* ==========================================
-   연도별 JSON 불러오기
-========================================== */
+/* 연도별 JSON 불러오기 */
 
 function loadYear(year) {
     if (loadedYears[year]) {
@@ -808,15 +818,11 @@ function loadYear(year) {
         });
 }
 
-/* ==========================================
-   최초 실행
-========================================== */
+/* 최초 실행 */
 
 loadYear(date.getFullYear());
 
-/* ==========================================
-   연도·월 선택창
-========================================== */
+/* 연도·월 선택창 */
 
 function openPicker() {
     pickerYear = date.getFullYear();
@@ -876,9 +882,7 @@ function confirmPicker() {
     }
 }
 
-/* ==========================================
-   탭
-========================================== */
+/* 탭 */
 
 function setTab(t, el) {
     document.querySelectorAll('.tab').forEach(b => {
@@ -899,43 +903,51 @@ function setTab(t, el) {
     render();
 }
 
-/* ==========================================
-   일정 종류 필터
-========================================== */
+/* 종류 필터 - 선택한 이모지를 다시 누르면 전체로 해제 */
 
 function setTypeFilter(f, btn) {
-    typeFilter = f;
-
-    document.querySelectorAll(
+    const buttons = document.querySelectorAll(
         '.filter-group:nth-child(1) .filter-buttons button'
-    ).forEach(b => {
-        b.classList.remove('active');
-    });
+    );
 
-    btn.classList.add('active');
+    if (f !== 'all' && typeFilter === f) {
+        typeFilter = 'all';
+
+        buttons.forEach(b => b.classList.remove('active'));
+        buttons[0].classList.add('active');
+    } else {
+        typeFilter = f;
+
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
     render();
 }
 
-/* ==========================================
-   멤버 필터
-========================================== */
+/* 멤버 필터 - 선택한 이모지를 다시 누르면 전체로 해제 */
 
 function setMemberFilter(f, btn) {
-    memberFilter = f;
-
-    document.querySelectorAll(
+    const buttons = document.querySelectorAll(
         '.filter-group:nth-child(2) .filter-buttons button'
-    ).forEach(b => {
-        b.classList.remove('active');
-    });
+    );
 
-    btn.classList.add('active');
+    if (f !== 'all' && memberFilter === f) {
+        memberFilter = 'all';
+
+        buttons.forEach(b => b.classList.remove('active'));
+        buttons[0].classList.add('active');
+    } else {
+        memberFilter = f;
+
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
     render();
 }
 
-/* ==========================================
-   필터 매칭
-========================================== */
+/* 필터 매칭 */
 
 function matchesFilter(text) {
     const typeMatch =
@@ -951,9 +963,7 @@ function hasActiveFilter() {
     return typeFilter !== 'all' || memberFilter !== 'all';
 }
 
-/* ==========================================
-   캘린더 렌더링
-========================================== */
+/* 캘린더 렌더링 */
 
 function render() {
     const y = date.getFullYear();
@@ -1014,9 +1024,7 @@ function render() {
     }
 }
 
-/* ==========================================
-   날짜 클릭
-========================================== */
+/* 날짜 클릭 */
 
 function show(key) {
     const text = data[key] || '일정 없음';
@@ -1045,9 +1053,7 @@ function show(key) {
     document.getElementById('eventBox').innerHTML = html;
 }
 
-/* ==========================================
-   일정 표시 공통 함수
-========================================== */
+/* 일정 표시 공통 함수 */
 
 // 일정 종류에 따라 가로 바 색상 지정
 function getScheduleClass(line) {
@@ -1083,9 +1089,7 @@ function createScheduleBars(text) {
         .join('');
 }
 
-/* ==========================================
-   월별 일정
-========================================== */
+/* 월별 일정 */
 
 function renderList() {
     const el = document.getElementById('listView');
@@ -1134,9 +1138,7 @@ function renderList() {
     el.innerHTML = html;
 }
 
-/* ==========================================
-   연간 일정
-========================================== */
+/* 연간 일정 */
 
 function renderYearly() {
     const el = document.getElementById('yearlyView');
@@ -1215,9 +1217,7 @@ function renderYearly() {
     el.innerHTML = html;
 }
 
-/* ==========================================
-   월 이동 애니메이션
-========================================== */
+/* 월 이동 애니메이션 */
 
 let monthAnimating = false;
 
@@ -1277,9 +1277,7 @@ function next() {
     changeMonth(1);
 }
 
-/* ==========================================
-   캘린더 스와이프
-========================================== */
+/* 캘린더 스와이프 */
 
 let touchStartX = 0;
 let touchStartY = 0;
@@ -1318,9 +1316,7 @@ calendarView.addEventListener('touchend', function(e) {
     touchStartY = 0;
 }, { passive: true });
 
-/* ==========================================
-   뒤로 가기
-========================================== */
+/* 뒤로 가기 */
 
 window.addEventListener('popstate', function() {
     const picker = document.getElementById('pickerOverlay');
