@@ -337,7 +337,23 @@ body.picker-open { overflow: hidden; }
     padding-top: 3px;
 }
 
-/* 날짜 아래 일정 이모지 */
+/* 날짜 숫자 */
+.day-number {
+    display: block;
+    line-height: 1.1;
+}
+
+/* 일요일 날짜 */
+.day:nth-child(7n + 1) .day-number {
+    color: #e54848;
+}
+
+/* 토요일 날짜 */
+.day:nth-child(7n) .day-number {
+    color: #3979d6;
+}
+
+/* 날짜 아래 일정 및 멤버 이모지 */
 .day-emojis {
     display: flex;
     align-items: center;
@@ -363,7 +379,7 @@ body.picker-open { overflow: hidden; }
     font-weight: 700;
 }
 
-.today .day-emojis { color: #e54848; }
+.dim-line { opacity: .3; }
 
 /* 일정 박스 */
 .event-box {
@@ -394,18 +410,6 @@ body.picker-open { overflow: hidden; }
     padding: 2px 4px;
     border-radius: 6px;
 }
-
-/* 일요일 날짜 */
-.day:nth-child(7n + 1) .day-number {
-    color: #e74c3c;
-}
-
-/* 토요일 날짜 */
-.day:nth-child(7n) .day-number {
-    color: #3985d6;
-}
-
-.dim-line { opacity: .3; }
 
 /* 상세 일정 / 연간 일정 */
 .view-heading {
@@ -453,13 +457,46 @@ body.picker-open { overflow: hidden; }
     word-break: keep-all;
 }
 
-.schedule-bar.broadcast { background: #E1F1FC; color: #397BA5; }
-.schedule-bar.radio { background: #FCEBD9; color: #98652E; }
-.schedule-bar.article { background: #ECE7FA; color: #7059A5; }
-.schedule-bar.stage { background: #FCE4ED; color: #AD5578; }
-.schedule-bar.album { background: #E4F3E8; color: #47845B; }
-.schedule-bar.content { background: #EAECEF; color: #626B78; }
-.schedule-bar.default { background: #EAF2F7; color: #526B7A; }
+/* 이모지별 파스텔 색상 */
+.schedule-bar.broadcast {
+    background: #FFF3CD;
+    color: #94752B;
+}
+
+.schedule-bar.radio {
+    background: #E1F1FC;
+    color: #397BA5;
+}
+
+.schedule-bar.article {
+    background: #E4F3E8;
+    color: #47845B;
+}
+
+.schedule-bar.stage {
+    background: #ECE7FA;
+    color: #7059A5;
+}
+
+.schedule-bar.album {
+    background: #FCE4ED;
+    color: #AD5578;
+}
+
+.schedule-bar.content {
+    background: #EAECEF;
+    color: #626B78;
+}
+
+.schedule-bar.anniversary {
+    background: #FCE4ED;
+    color: #AD5578;
+}
+
+.schedule-bar.default {
+    background: #E4F3E8;
+    color: #47845B;
+}
 
 /* 연간 일정 월 구분 */
 .year-month { margin-bottom: 25px; }
@@ -708,7 +745,6 @@ let pickerMonth = date.getMonth();
 /* 연도별 JSON 불러오기 */
 async function loadYear(year) {
 
-    /* 이미 불러온 연도 */
     if (Object.prototype.hasOwnProperty.call(loadedYears, year)) {
         if (date.getFullYear() === year) {
             data = loadedYears[year];
@@ -717,7 +753,6 @@ async function loadYear(year) {
         return;
     }
 
-    /* 이미 로딩 중인 연도는 중복 요청하지 않음 */
     if (!loadingYears[year]) {
         loadingYears[year] = fetch(`./schedule-${year}.json`, {
             cache: 'no-cache'
@@ -746,10 +781,8 @@ async function loadYear(year) {
         });
     }
 
-    /* 해당 연도 데이터 대기 */
     const json = await loadingYears[year];
 
-    /* 현재 보고 있는 연도와 일치할 때만 화면 갱신 */
     if (date.getFullYear() === year) {
         data = json;
         render();
@@ -807,7 +840,6 @@ function confirmPicker() {
     date = new Date(targetYear, targetMonth, 1);
     closePicker();
 
-    /* 다른 연도 데이터 로딩 */
     if (!Object.prototype.hasOwnProperty.call(loadedYears, targetYear)) {
         data = {};
         render();
@@ -885,11 +917,14 @@ function hasActiveFilter() {
     return typeFilter !== 'all' || memberFilter !== 'all';
 }
 
-/* 일정 종류 이모지 추출 */
-function getScheduleEmoji(line) {
-    const types = ['📺', '📻', '✒️', '🎤', '💿', '▶️', '🗓'];
+/* 일정 종류 및 멤버 이모지 추출 */
+function getScheduleEmojis(line) {
+    const emojis = [
+        '📺', '📻', '✒️', '🎤', '💿', '▶️', '🗓', '🎉',
+        '🍓', '🌴', '🎀', '🧁', '👾', '🌻', '🫛', '😊'
+    ];
 
-    return types.find(emoji => line.includes(emoji)) || null;
+    return emojis.filter(emoji => line.includes(emoji));
 }
 
 /* 날짜별 표시 이모지 생성 */
@@ -901,7 +936,7 @@ function createDayEmojis(text) {
     });
 
     const emojis = [...new Set(
-        lines.map(getScheduleEmoji).filter(Boolean)
+        lines.flatMap(line => getScheduleEmojis(line))
     )];
 
     if (emojis.length === 0) return '';
@@ -956,7 +991,7 @@ function render() {
                 class="day ${isToday ? 'today' : ''} ${hasActiveFilter() && !match ? 'dim' : ''}"
                 onclick="show('${key}')"
             >
-                <span>${d}</span>
+                <span class="day-number">${d}</span>
                 ${emojis}
             </div>
         `;
@@ -1004,6 +1039,9 @@ function getScheduleClass(line) {
     if (line.includes('🎤')) return 'stage';
     if (line.includes('💿')) return 'album';
     if (line.includes('▶️')) return 'content';
+    if (line.includes('🎉')) return 'anniversary';
+    if (line.includes('🗓')) return 'default';
+
     return 'default';
 }
 
@@ -1140,7 +1178,6 @@ function changeMonth(direction) {
 
         const year = date.getFullYear();
 
-        /* 연도가 바뀌면 새 JSON 로딩 */
         if (!Object.prototype.hasOwnProperty.call(loadedYears, year)) {
             data = {};
             render();
