@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -406,23 +407,123 @@ body.picker-open {
     opacity: .3;
 }
 
-/* 전체 일정 / 하이라이트 */
+/* 월별 일정 / 연간 일정 */
 
-.list {
-    background: #fff;
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.08);
-    white-space: pre-line;
-    font-size: .9rem;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
+.view-heading {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 4px 0 18px;
 }
 
-.list b {
-    display: inline-block;
-    margin-bottom: 4px;
+.schedule-section {
+    margin-bottom: 20px;
+}
+
+.schedule-date {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+    font-size: .9rem;
+    font-weight: 800;
+}
+
+.schedule-date::before {
+    content: "";
+    width: 4px;
+    height: 17px;
+    background: #89CFF0;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.schedule-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.schedule-bar {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: .85rem;
+    line-height: 1.5;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+}
+
+.schedule-bar.broadcast {
+    background: #E1F1FC;
+    color: #397BA5;
+}
+
+.schedule-bar.radio {
+    background: #FCEBD9;
+    color: #98652E;
+}
+
+.schedule-bar.article {
+    background: #ECE7FA;
+    color: #7059A5;
+}
+
+.schedule-bar.stage {
+    background: #FCE4ED;
+    color: #AD5578;
+}
+
+.schedule-bar.album {
+    background: #E4F3E8;
+    color: #47845B;
+}
+
+.schedule-bar.content {
+    background: #EAECEF;
+    color: #626B78;
+}
+
+.schedule-bar.default {
+    background: #EAF2F7;
+    color: #526B7A;
+}
+
+/* 연간 일정 월 구분 */
+
+.year-month {
+    margin-bottom: 25px;
+}
+
+.year-month-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #e5e8ec;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.year-month-count {
+    font-size: .75rem;
+    font-weight: 600;
+    color: #999;
+    white-space: nowrap;
+}
+
+.schedule-empty {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px 14px;
+    text-align: center;
+    color: #999;
+    font-size: .88rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
 }
 
 /* =========================
@@ -505,9 +606,13 @@ body.picker-open {
         padding-top: 5px;
     }
 
-    .event-box,
-    .list {
+    .event-box {
         padding: 12px;
+    }
+
+    .schedule-bar {
+        padding: 9px 10px;
+        font-size: .82rem;
     }
 
     .bottom-nav a {
@@ -533,8 +638,8 @@ body.picker-open {
     <!-- 탭 -->
     <div class="tabs">
         <div class="tab active" onclick="setTab('calendar', this)">📅 캘린더</div>
-        <div class="tab" onclick="setTab('list', this)">📋 전체 일정</div>
-        <div class="tab" onclick="setTab('highlight', this)">🔥 하이라이트</div>
+        <div class="tab" onclick="setTab('list', this)">📋 월별 일정</div>
+        <div class="tab" onclick="setTab('yearly', this)">🗓 연간 일정</div>
     </div>
 
     <!-- 캘린더 -->
@@ -600,8 +705,11 @@ body.picker-open {
 
     </div>
 
+    <!-- 월별 일정 -->
     <div id="listView" style="display:none;"></div>
-    <div id="highlightView" style="display:none;"></div>
+
+    <!-- 연간 일정 -->
+    <div id="yearlyView" style="display:none;"></div>
 
 </div>
 
@@ -683,14 +791,20 @@ function loadYear(year) {
         })
         .then(json => {
             loadedYears[year] = json;
-            data = json;
-            render();
+
+            if (date.getFullYear() === year) {
+                data = json;
+                render();
+            }
         })
         .catch(err => {
             console.error(err);
             loadedYears[year] = {};
-            data = {};
-            render();
+
+            if (date.getFullYear() === year) {
+                data = {};
+                render();
+            }
         });
 }
 
@@ -779,8 +893,8 @@ function setTab(t, el) {
     document.getElementById('listView').style.display =
         t === 'list' ? 'block' : 'none';
 
-    document.getElementById('highlightView').style.display =
-        t === 'highlight' ? 'block' : 'none';
+    document.getElementById('yearlyView').style.display =
+        t === 'yearly' ? 'block' : 'none';
 
     render();
 }
@@ -891,7 +1005,7 @@ function render() {
     }
 
     renderList();
-    renderHighlight();
+    renderYearly();
 
     if (today.getFullYear() === y && today.getMonth() === m) {
         show(todayKey);
@@ -932,7 +1046,45 @@ function show(key) {
 }
 
 /* ==========================================
-   전체 일정
+   일정 표시 공통 함수
+========================================== */
+
+// 일정 종류에 따라 가로 바 색상 지정
+function getScheduleClass(line) {
+    if (line.includes('📺')) return 'broadcast';
+    if (line.includes('📻')) return 'radio';
+    if (line.includes('✒️')) return 'article';
+    if (line.includes('🎤')) return 'stage';
+    if (line.includes('💿')) return 'album';
+    if (line.includes('▶️')) return 'content';
+
+    return 'default';
+}
+
+// 날짜 표시 형식
+function getScheduleDate(key) {
+    const [year, month, day] = key.split('-').map(Number);
+    const weekday = ['일', '월', '화', '수', '목', '금', '토'];
+
+    const dateObj = new Date(year, month - 1, day);
+
+    return `${month}월 ${day}일 (${weekday[dateObj.getDay()]})`;
+}
+
+// 일정 줄을 가로형 바로 변환
+function createScheduleBars(text) {
+    return text.split('\n')
+        .filter(line => line.trim() !== '')
+        .map(line => `
+            <div class="schedule-bar ${getScheduleClass(line)}">
+                ${line}
+            </div>
+        `)
+        .join('');
+}
+
+/* ==========================================
+   월별 일정
 ========================================== */
 
 function renderList() {
@@ -941,63 +1093,126 @@ function renderList() {
     const currentMonth =
         `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 
-    let html = '';
+    let html = `
+        <div class="view-heading">
+            ${date.getFullYear()}년 ${date.getMonth() + 1}월 일정
+        </div>
+    `;
 
-    Object.keys(data).sort().forEach(k => {
-        if (!k.startsWith(currentMonth)) return;
+    let hasSchedule = false;
+
+    Object.keys(data).sort().forEach(key => {
+        if (!key.startsWith(currentMonth)) return;
+
+        const text = data[key];
+
+        if (!text || !text.trim()) return;
+
+        hasSchedule = true;
 
         html += `
-            <div class="list">
-                <b>${k}</b><br>
-                ${data[k]}
+            <div class="schedule-section">
+                <div class="schedule-date">
+                    ${getScheduleDate(key)}
+                </div>
+
+                <div class="schedule-bars">
+                    ${createScheduleBars(text)}
+                </div>
             </div>
         `;
     });
 
-    el.innerHTML = html || '<div class="list">등록된 일정이 없습니다.</div>';
+    if (!hasSchedule) {
+        html += `
+            <div class="schedule-empty">
+                등록된 일정이 없습니다.
+            </div>
+        `;
+    }
+
+    el.innerHTML = html;
 }
 
 /* ==========================================
-   하이라이트
+   연간 일정
 ========================================== */
 
-function renderHighlight() {
-    const el = document.getElementById('highlightView');
+function renderYearly() {
+    const el = document.getElementById('yearlyView');
 
-    const currentMonth =
-        `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    const currentYear = date.getFullYear();
 
-    let html = '';
+    let html = `
+        <div class="view-heading">
+            ${currentYear}년 전체 일정
+        </div>
+    `;
 
-    Object.keys(data).sort().forEach(k => {
-        if (!k.startsWith(currentMonth)) return;
+    let totalSchedules = 0;
 
-        const lines = data[k].split('\n');
+    // 1월부터 12월까지 순서대로 표시
+    for (let month = 1; month <= 12; month++) {
+        const monthKey =
+            `${currentYear}-${String(month).padStart(2, '0')}`;
 
-        const filtered = lines.filter(line =>
-            line.includes('💿') ||
-            line.includes('🎉') ||
-            line.includes('🍓') ||
-            line.includes('🌴') ||
-            line.includes('🎀') ||
-            line.includes('🧁') ||
-            line.includes('👾') ||
-            line.includes('🌻') ||
-            line.includes('🫛') ||
-            line.includes('😊')
-        );
+        let monthHtml = '';
+        let monthCount = 0;
 
-        if (filtered.length > 0) {
+        Object.keys(data).sort().forEach(key => {
+            if (!key.startsWith(monthKey)) return;
+
+            const text = data[key];
+
+            if (!text || !text.trim()) return;
+
+            const lines = text.split('\n')
+                .filter(line => line.trim() !== '');
+
+            if (lines.length === 0) return;
+
+            monthCount += lines.length;
+
+            monthHtml += `
+                <div class="schedule-section">
+                    <div class="schedule-date">
+                        ${getScheduleDate(key)}
+                    </div>
+
+                    <div class="schedule-bars">
+                        ${createScheduleBars(text)}
+                    </div>
+                </div>
+            `;
+        });
+
+        if (monthCount > 0) {
+            totalSchedules += monthCount;
+
             html += `
-                <div class="list">
-                    <b>${k}</b><br>
-                    ${filtered.join('\n')}
+                <div class="year-month">
+                    <div class="year-month-title">
+                        <span>${month}월</span>
+                        <span class="year-month-count">
+                            일정 ${monthCount}개
+                        </span>
+                    </div>
+
+                    ${monthHtml}
                 </div>
             `;
         }
-    });
+    }
 
-    el.innerHTML = html || '<div class="list">이번 달 하이라이트 일정이 없습니다.</div>';
+    if (totalSchedules === 0) {
+        html += `
+            <div class="schedule-empty">
+                등록된 일정이 없습니다.
+            </div>
+        `;
+    }
+
+    el.innerHTML = html;
 }
 
 /* ==========================================
