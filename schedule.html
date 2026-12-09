@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -353,7 +352,7 @@ body.picker-open { overflow: hidden; }
     color: #3979d6;
 }
 
-/* 날짜 아래 일정 및 멤버 이모지 */
+/* 날짜 아래 일정 및 생일 이모지 */
 .day-emojis {
     display: flex;
     align-items: center;
@@ -488,14 +487,19 @@ body.picker-open { overflow: hidden; }
     color: #626B78;
 }
 
+.schedule-bar.calendar {
+    background: #E4F3E8;
+    color: #47845B;
+}
+
 .schedule-bar.anniversary {
     background: #FCE4ED;
     color: #AD5578;
 }
 
 .schedule-bar.default {
-    background: #E4F3E8;
-    color: #47845B;
+    background: #EDF1F4;
+    color: #52616D;
 }
 
 /* 연간 일정 월 구분 */
@@ -649,6 +653,7 @@ body.picker-open { overflow: hidden; }
                     <button onclick="setTypeFilter('💿', this)">💿</button>
                     <button onclick="setTypeFilter('▶️', this)">▶️</button>
                     <button onclick="setTypeFilter('🗓', this)">🗓</button>
+                    <button onclick="setTypeFilter('🎉', this)">🎉</button>
                 </div>
             </div>
 
@@ -917,27 +922,52 @@ function hasActiveFilter() {
     return typeFilter !== 'all' || memberFilter !== 'all';
 }
 
-/* 일정 종류 및 멤버 이모지 추출 */
+/* 생일 이모지 */
+const birthdayEmojis = {
+    '03-28': '🌴',
+    '04-12': '🎀',
+    '04-19': '😊',
+    '06-18': '🧁',
+    '09-07': '🍓',
+    '10-09': '🫛',
+    '12-03': '👾',
+    '12-20': '🌻'
+};
+
+/* 일정 종류 이모지 추출 */
 function getScheduleEmojis(line) {
     const emojis = [
-        '📺', '📻', '✒️', '🎤', '💿', '▶️', '🗓', '🎉',
-        '🍓', '🌴', '🎀', '🧁', '👾', '🌻', '🫛', '😊'
+        '📺', '📻', '✒️', '🎤',
+        '💿', '▶️', '🗓', '🎉'
     ];
 
     return emojis.filter(emoji => line.includes(emoji));
 }
 
 /* 날짜별 표시 이모지 생성 */
-function createDayEmojis(text) {
-    if (!text || !text.trim()) return '';
-
-    const lines = text.split('\n').filter(line => {
+function createDayEmojis(text, dateKey) {
+    const lines = (text || '').split('\n').filter(line => {
         return line.trim() !== '' && matchesFilter(line);
     });
 
-    const emojis = [...new Set(
-        lines.flatMap(line => getScheduleEmojis(line))
-    )];
+    const emojis = [];
+
+    /* 일정 종류 이모지만 추출 */
+    lines.forEach(line => {
+        getScheduleEmojis(line).forEach(emoji => {
+            if (!emojis.includes(emoji)) {
+                emojis.push(emoji);
+            }
+        });
+    });
+
+    /* 해당 날짜의 생일 이모지 추가 */
+    const monthDay = dateKey.slice(5);
+    const birthdayEmoji = birthdayEmojis[monthDay];
+
+    if (birthdayEmoji) {
+        emojis.push(birthdayEmoji);
+    }
 
     if (emojis.length === 0) return '';
 
@@ -984,7 +1014,7 @@ function render() {
         const isToday = key === todayKey;
 
         const match = has && text.split('\n').some(line => matchesFilter(line));
-        const emojis = createDayEmojis(text);
+        const emojis = createDayEmojis(text, key);
 
         cal.innerHTML += `
             <div
@@ -1039,8 +1069,8 @@ function getScheduleClass(line) {
     if (line.includes('🎤')) return 'stage';
     if (line.includes('💿')) return 'album';
     if (line.includes('▶️')) return 'content';
+    if (line.includes('🗓')) return 'calendar';
     if (line.includes('🎉')) return 'anniversary';
-    if (line.includes('🗓')) return 'default';
 
     return 'default';
 }
