@@ -395,6 +395,16 @@ body.picker-open { overflow: hidden; }
     border-radius: 6px;
 }
 
+/* 일요일 날짜 */
+.day:nth-child(7n + 1) .day-number {
+    color: #e74c3c;
+}
+
+/* 토요일 날짜 */
+.day:nth-child(7n) .day-number {
+    color: #3985d6;
+}
+
 .dim-line { opacity: .3; }
 
 /* 상세 일정 / 연간 일정 */
