@@ -115,9 +115,7 @@ body.picker-open { overflow: hidden; }
     z-index: 20000;
 }
 
-.picker-overlay.open {
-    display: flex;
-}
+.picker-overlay.open { display: flex; }
 
 .picker {
     width: 100%;
@@ -292,10 +290,6 @@ body.picker-open { overflow: hidden; }
     box-shadow: none;
 }
 
-.filter-buttons button:active {
-    opacity: .6;
-}
-
 .filter-buttons button:active { opacity: .6; }
 
 /* 요일 */
@@ -403,7 +397,7 @@ body.picker-open { overflow: hidden; }
 
 .dim-line { opacity: .3; }
 
-/* 월별 일정 / 연간 일정 */
+/* 상세 일정 / 연간 일정 */
 .view-heading {
     font-size: 1.15rem;
     font-weight: 800;
@@ -548,7 +542,6 @@ body.picker-open { overflow: hidden; }
     .tab { font-size: .75rem; }
     .calendar { gap: 4px; }
 
-    /* 작은 화면에서도 날짜 칸 48px 유지 */
     .day {
         height: 48px;
         min-height: 48px;
@@ -583,9 +576,9 @@ body.picker-open { overflow: hidden; }
 <div class="container">
 
     <div class="tabs">
-        <div class="tab active" onclick="setTab('calendar', this)">📅 캘린더</div>
+        <div class="tab active" onclick="setTab('calendar', this)">📅 스케줄</div>
         <div class="tab" onclick="setTab('list', this)">📋 상세 일정</div>
-        <div class="tab" onclick="setTab('yearly', this)">🗓 연간 일정</div>
+        <div class="tab" onclick="setTab('yearly', this)">🗓️ 연간 일정</div>
     </div>
 
     <div id="calendarView">
@@ -692,7 +685,10 @@ body.picker-open { overflow: hidden; }
 /* 기본 상태 */
 let date = new Date();
 let data = {};
-let loadedYears = {};
+
+const loadedYears = {};
+const loadingYears = {};
+
 let typeFilter = 'all';
 let memberFilter = 'all';
 
@@ -700,37 +696,57 @@ let pickerYear = date.getFullYear();
 let pickerMonth = date.getMonth();
 
 /* 연도별 JSON 불러오기 */
-function loadYear(year) {
-    if (loadedYears[year]) {
-        data = loadedYears[year];
-        render();
+async function loadYear(year) {
+
+    /* 이미 불러온 연도 */
+    if (Object.prototype.hasOwnProperty.call(loadedYears, year)) {
+        if (date.getFullYear() === year) {
+            data = loadedYears[year];
+            render();
+        }
         return;
     }
 
-    fetch(`./schedule-${year}.json`)
+    /* 이미 로딩 중인 연도는 중복 요청하지 않음 */
+    if (!loadingYears[year]) {
+        loadingYears[year] = fetch(`./schedule-${year}.json`, {
+            cache: 'no-cache'
+        })
         .then(res => {
-            if (!res.ok) throw new Error(`schedule-${year}.json 로딩 실패`);
+            if (!res.ok) {
+                throw new Error(`schedule-${year}.json 로딩 실패 (${res.status})`);
+            }
             return res.json();
         })
         .then(json => {
-            loadedYears[year] = json;
-
-            if (date.getFullYear() === year) {
-                data = json;
-                render();
+            if (!json || typeof json !== 'object' || Array.isArray(json)) {
+                throw new Error(`schedule-${year}.json 데이터 형식 오류`);
             }
+
+            loadedYears[year] = json;
+            return json;
         })
         .catch(err => {
             console.error(err);
             loadedYears[year] = {};
-
-            if (date.getFullYear() === year) {
-                data = {};
-                render();
-            }
+            return {};
+        })
+        .finally(() => {
+            delete loadingYears[year];
         });
+    }
+
+    /* 해당 연도 데이터 대기 */
+    const json = await loadingYears[year];
+
+    /* 현재 보고 있는 연도와 일치할 때만 화면 갱신 */
+    if (date.getFullYear() === year) {
+        data = json;
+        render();
+    }
 }
 
+/* 첫 화면 로딩 */
 loadYear(date.getFullYear());
 
 /* 연도·월 선택창 */
@@ -777,15 +793,17 @@ function updatePicker() {
 function confirmPicker() {
     const targetYear = pickerYear;
     const targetMonth = pickerMonth;
-    const yearChanged = targetYear !== date.getFullYear();
 
     date = new Date(targetYear, targetMonth, 1);
     closePicker();
 
-    if (yearChanged) {
+    /* 다른 연도 데이터 로딩 */
+    if (!Object.prototype.hasOwnProperty.call(loadedYears, targetYear)) {
+        data = {};
+        render();
         loadYear(targetYear);
     } else {
-        data = loadedYears[targetYear] || data;
+        data = loadedYears[targetYear];
         render();
     }
 }
@@ -998,7 +1016,7 @@ function createScheduleBars(text) {
         .join('');
 }
 
-/* 월별 일정 */
+/* 상세 일정 */
 function renderList() {
     const el = document.getElementById('listView');
     const currentMonth =
@@ -1006,7 +1024,7 @@ function renderList() {
 
     let html = `
         <div class="view-heading">
-            ${date.getFullYear()}년 ${date.getMonth() + 1}월 일정
+            ${date.getFullYear()}년 ${date.getMonth() + 1}월 상세 일정
         </div>
     `;
 
@@ -1107,13 +1125,16 @@ function changeMonth(direction) {
 
     calendarView.classList.add(direction > 0 ? 'slide-left' : 'slide-right');
 
-    setTimeout(function() {
+    setTimeout(async function() {
         date.setMonth(date.getMonth() + direction);
 
         const year = date.getFullYear();
 
-        if (!loadedYears[year]) {
-            loadYear(year);
+        /* 연도가 바뀌면 새 JSON 로딩 */
+        if (!Object.prototype.hasOwnProperty.call(loadedYears, year)) {
+            data = {};
+            render();
+            await loadYear(year);
         } else {
             data = loadedYears[year];
             render();
