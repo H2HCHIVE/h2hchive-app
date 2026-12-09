@@ -7,9 +7,7 @@
 <title>일정 | H2HCHIVE</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html {
     -webkit-tap-highlight-color: transparent;
@@ -25,9 +23,7 @@ body {
     padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
 }
 
-body.picker-open {
-    overflow: hidden;
-}
+body.picker-open { overflow: hidden; }
 
 .container {
     width: 100%;
@@ -37,7 +33,6 @@ body.picker-open {
 }
 
 /* 탭 */
-
 .tabs {
     display: flex;
     gap: 6px;
@@ -64,7 +59,6 @@ body.picker-open {
 }
 
 /* 헤더 */
-
 .header {
     display: flex;
     justify-content: space-between;
@@ -86,12 +80,9 @@ body.picker-open {
     border-radius: 8px;
 }
 
-.month:active {
-    background: #e6f5fc;
-}
+.month:active { background: #e6f5fc; }
 
 /* 이전 달 / 다음 달 버튼 */
-
 .btn {
     flex-shrink: 0;
     width: 42px;
@@ -111,7 +102,6 @@ body.picker-open {
 }
 
 /* 연도·월 선택창 */
-
 .picker-overlay {
     position: fixed;
     inset: 0;
@@ -193,9 +183,7 @@ body.picker-open {
 }
 
 .picker-month:active,
-.picker-year-btn:active {
-    opacity: .7;
-}
+.picker-year-btn:active { opacity: .7; }
 
 .picker-actions {
     display: flex;
@@ -225,27 +213,15 @@ body.picker-open {
 }
 
 /* 월 이동 애니메이션 */
-
 #calendarView {
     touch-action: pan-y;
     overflow: hidden;
 }
 
-#calendarView.slide-left {
-    animation: slideLeft .25s ease forwards;
-}
-
-#calendarView.slide-right {
-    animation: slideRight .25s ease forwards;
-}
-
-#calendarView.slide-in-left {
-    animation: slideInLeft .25s ease forwards;
-}
-
-#calendarView.slide-in-right {
-    animation: slideInRight .25s ease forwards;
-}
+#calendarView.slide-left { animation: slideLeft .25s ease forwards; }
+#calendarView.slide-right { animation: slideRight .25s ease forwards; }
+#calendarView.slide-in-left { animation: slideInLeft .25s ease forwards; }
+#calendarView.slide-in-right { animation: slideInRight .25s ease forwards; }
 
 @keyframes slideLeft {
     from { opacity: 1; transform: translateX(0); }
@@ -268,10 +244,7 @@ body.picker-open {
 }
 
 /* 필터 */
-
-.filters {
-    margin-bottom: 14px;
-}
+.filters { margin-bottom: 14px; }
 
 .filter-group {
     display: flex;
@@ -283,9 +256,7 @@ body.picker-open {
     -webkit-overflow-scrolling: touch;
 }
 
-.filter-group::-webkit-scrollbar {
-    display: none;
-}
+.filter-group::-webkit-scrollbar { display: none; }
 
 .filter-label {
     flex-shrink: 0;
@@ -302,7 +273,6 @@ body.picker-open {
 }
 
 /* 이모지 필터 버튼 */
-
 .filter-buttons button {
     min-height: 34px;
     border: none;
@@ -320,12 +290,9 @@ body.picker-open {
     color: #fff;
 }
 
-.filter-buttons button:active {
-    opacity: .6;
-}
+.filter-buttons button:active { opacity: .6; }
 
 /* 요일 */
-
 .weekdays {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -335,16 +302,10 @@ body.picker-open {
     margin-bottom: 6px;
 }
 
-.weekdays div:nth-child(1) {
-    color: #e54848;
-}
-
-.weekdays div:nth-child(7) {
-    color: #3979d6;
-}
+.weekdays div:nth-child(1) { color: #e54848; }
+.weekdays div:nth-child(7) { color: #3979d6; }
 
 /* 캘린더 */
-
 .calendar {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -353,40 +314,58 @@ body.picker-open {
 
 .day {
     min-width: 0;
+    height: 48px;
     min-height: 48px;
     background: #fff;
     border-radius: 10px;
-    padding: 9px 0 5px;
+    padding: 5px 0 3px;
     text-align: center;
     font-size: .9rem;
     cursor: pointer;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
 }
 
-.dim {
-    opacity: .3;
-}
+.dim { opacity: .3; }
 
 .today {
     border: 2px solid #e54848;
     font-weight: 700;
-    padding-top: 7px;
+    padding-top: 3px;
 }
 
-.dot {
-    width: 5px;
-    height: 5px;
-    background: #999;
-    border-radius: 50%;
-    margin: 4px auto 0;
+/* 날짜 아래 일정 이모지 */
+.day-emojis {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    height: 17px;
+    margin-top: 2px;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: .66rem;
+    line-height: 1;
 }
 
-.today-dot {
-    background: #e54848;
+.day-emoji {
+    display: inline-block;
+    flex-shrink: 0;
 }
+
+.day-more {
+    font-size: .55rem;
+    color: #888;
+    font-weight: 700;
+}
+
+.today .day-emojis { color: #e54848; }
 
 /* 일정 박스 */
-
 .event-box {
     margin-top: 14px;
     background: #fff;
@@ -401,16 +380,13 @@ body.picker-open {
 }
 
 /* 일정 줄 */
-
 .line {
     display: block;
     margin-bottom: 6px;
     overflow-wrap: anywhere;
 }
 
-.line:last-child {
-    margin-bottom: 0;
-}
+.line:last-child { margin-bottom: 0; }
 
 .highlight {
     font-weight: 800;
@@ -419,21 +395,16 @@ body.picker-open {
     border-radius: 6px;
 }
 
-.dim-line {
-    opacity: .3;
-}
+.dim-line { opacity: .3; }
 
 /* 월별 일정 / 연간 일정 */
-
 .view-heading {
     font-size: 1.15rem;
     font-weight: 800;
     margin: 4px 0 18px;
 }
 
-.schedule-section {
-    margin-bottom: 20px;
-}
+.schedule-section { margin-bottom: 20px; }
 
 .schedule-date {
     display: flex;
@@ -472,46 +443,16 @@ body.picker-open {
     word-break: keep-all;
 }
 
-.schedule-bar.broadcast {
-    background: #E1F1FC;
-    color: #397BA5;
-}
-
-.schedule-bar.radio {
-    background: #FCEBD9;
-    color: #98652E;
-}
-
-.schedule-bar.article {
-    background: #ECE7FA;
-    color: #7059A5;
-}
-
-.schedule-bar.stage {
-    background: #FCE4ED;
-    color: #AD5578;
-}
-
-.schedule-bar.album {
-    background: #E4F3E8;
-    color: #47845B;
-}
-
-.schedule-bar.content {
-    background: #EAECEF;
-    color: #626B78;
-}
-
-.schedule-bar.default {
-    background: #EAF2F7;
-    color: #526B7A;
-}
+.schedule-bar.broadcast { background: #E1F1FC; color: #397BA5; }
+.schedule-bar.radio { background: #FCEBD9; color: #98652E; }
+.schedule-bar.article { background: #ECE7FA; color: #7059A5; }
+.schedule-bar.stage { background: #FCE4ED; color: #AD5578; }
+.schedule-bar.album { background: #E4F3E8; color: #47845B; }
+.schedule-bar.content { background: #EAECEF; color: #626B78; }
+.schedule-bar.default { background: #EAF2F7; color: #526B7A; }
 
 /* 연간 일정 월 구분 */
-
-.year-month {
-    margin-bottom: 25px;
-}
+.year-month { margin-bottom: 25px; }
 
 .year-month-title {
     display: flex;
@@ -543,7 +484,6 @@ body.picker-open {
 }
 
 /* 하단 메뉴 */
-
 .bottom-nav {
     position: fixed;
     left: 0;
@@ -598,40 +538,27 @@ body.picker-open {
         padding-right: 12px;
     }
 
-    .tabs {
-        gap: 4px;
-    }
+    .tabs { gap: 4px; }
+    .tab { font-size: .75rem; }
+    .calendar { gap: 4px; }
 
-    .tab {
-        font-size: .75rem;
-    }
-
-    .calendar {
-        gap: 4px;
-    }
-
+    /* 작은 화면에서도 날짜 칸 48px 유지 */
     .day {
-        min-height: 43px;
-        padding-top: 7px;
+        height: 48px;
+        min-height: 48px;
+        padding-top: 5px;
         font-size: .83rem;
     }
 
-    .today {
-        padding-top: 5px;
-    }
-
-    .event-box {
-        padding: 12px;
-    }
+    .today { padding-top: 3px; }
+    .event-box { padding: 12px; }
 
     .schedule-bar {
         padding: 9px 10px;
         font-size: .82rem;
     }
 
-    .bottom-nav a {
-        font-size: .68rem;
-    }
+    .bottom-nav a { font-size: .68rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -649,30 +576,24 @@ body.picker-open {
 
 <div class="container">
 
-    <!-- 탭 -->
     <div class="tabs">
         <div class="tab active" onclick="setTab('calendar', this)">📅 캘린더</div>
         <div class="tab" onclick="setTab('list', this)">📋 월별 일정</div>
         <div class="tab" onclick="setTab('yearly', this)">🗓 연간 일정</div>
     </div>
 
-    <!-- 캘린더 -->
     <div id="calendarView">
 
         <div class="header">
             <button class="btn" onclick="prev()" aria-label="이전 달">←</button>
-
             <button class="month" id="month" onclick="openPicker()"></button>
-
             <button class="btn" onclick="next()" aria-label="다음 달">→</button>
         </div>
 
-        <!-- 필터 -->
         <div class="filters">
 
             <div class="filter-group">
                 <div class="filter-label">종류</div>
-
                 <div class="filter-buttons">
                     <button onclick="setTypeFilter('all', this)" class="active">전체</button>
                     <button onclick="setTypeFilter('📺', this)">📺</button>
@@ -687,7 +608,6 @@ body.picker-open {
 
             <div class="filter-group">
                 <div class="filter-label">멤버</div>
-
                 <div class="filter-buttons">
                     <button onclick="setMemberFilter('all', this)" class="active">전체</button>
                     <button onclick="setMemberFilter('🍓', this)">🍓</button>
@@ -704,13 +624,8 @@ body.picker-open {
         </div>
 
         <div class="weekdays">
-            <div>일</div>
-            <div>월</div>
-            <div>화</div>
-            <div>수</div>
-            <div>목</div>
-            <div>금</div>
-            <div>토</div>
+            <div>일</div><div>월</div><div>화</div><div>수</div>
+            <div>목</div><div>금</div><div>토</div>
         </div>
 
         <div class="calendar" id="calendar"></div>
@@ -719,10 +634,7 @@ body.picker-open {
 
     </div>
 
-    <!-- 월별 일정 -->
     <div id="listView" style="display:none;"></div>
-
-    <!-- 연간 일정 -->
     <div id="yearlyView" style="display:none;"></div>
 
 </div>
@@ -762,7 +674,6 @@ body.picker-open {
     </div>
 </div>
 
-<!-- 하단 메뉴 -->
 <nav class="bottom-nav" aria-label="주요 메뉴">
     <a href="stream.html">스밍</a>
     <a href="schedule.html" class="active" aria-current="page">일정</a>
@@ -773,7 +684,6 @@ body.picker-open {
 
 <script>
 /* 기본 상태 */
-
 let date = new Date();
 let data = {};
 let loadedYears = {};
@@ -784,7 +694,6 @@ let pickerYear = date.getFullYear();
 let pickerMonth = date.getMonth();
 
 /* 연도별 JSON 불러오기 */
-
 function loadYear(year) {
     if (loadedYears[year]) {
         data = loadedYears[year];
@@ -794,9 +703,7 @@ function loadYear(year) {
 
     fetch(`./schedule-${year}.json`)
         .then(res => {
-            if (!res.ok) {
-                throw new Error(`schedule-${year}.json 로딩 실패`);
-            }
+            if (!res.ok) throw new Error(`schedule-${year}.json 로딩 실패`);
             return res.json();
         })
         .then(json => {
@@ -818,12 +725,9 @@ function loadYear(year) {
         });
 }
 
-/* 최초 실행 */
-
 loadYear(date.getFullYear());
 
 /* 연도·월 선택창 */
-
 function openPicker() {
     pickerYear = date.getFullYear();
     pickerMonth = date.getMonth();
@@ -842,9 +746,7 @@ function closePicker() {
 }
 
 function handleOverlayClick(event) {
-    if (event.target.id === 'pickerOverlay') {
-        closePicker();
-    }
+    if (event.target.id === 'pickerOverlay') closePicker();
 }
 
 function changePickerYear(direction) {
@@ -883,12 +785,8 @@ function confirmPicker() {
 }
 
 /* 탭 */
-
 function setTab(t, el) {
-    document.querySelectorAll('.tab').forEach(b => {
-        b.classList.remove('active');
-    });
-
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
     el.classList.add('active');
 
     document.getElementById('calendarView').style.display =
@@ -903,8 +801,7 @@ function setTab(t, el) {
     render();
 }
 
-/* 종류 필터 - 선택한 이모지를 다시 누르면 전체로 해제 */
-
+/* 종류 필터 */
 function setTypeFilter(f, btn) {
     const buttons = document.querySelectorAll(
         '.filter-group:nth-child(1) .filter-buttons button'
@@ -912,12 +809,10 @@ function setTypeFilter(f, btn) {
 
     if (f !== 'all' && typeFilter === f) {
         typeFilter = 'all';
-
         buttons.forEach(b => b.classList.remove('active'));
         buttons[0].classList.add('active');
     } else {
         typeFilter = f;
-
         buttons.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
     }
@@ -925,8 +820,7 @@ function setTypeFilter(f, btn) {
     render();
 }
 
-/* 멤버 필터 - 선택한 이모지를 다시 누르면 전체로 해제 */
-
+/* 멤버 필터 */
 function setMemberFilter(f, btn) {
     const buttons = document.querySelectorAll(
         '.filter-group:nth-child(2) .filter-buttons button'
@@ -934,12 +828,10 @@ function setMemberFilter(f, btn) {
 
     if (f !== 'all' && memberFilter === f) {
         memberFilter = 'all';
-
         buttons.forEach(b => b.classList.remove('active'));
         buttons[0].classList.add('active');
     } else {
         memberFilter = f;
-
         buttons.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
     }
@@ -948,13 +840,9 @@ function setMemberFilter(f, btn) {
 }
 
 /* 필터 매칭 */
-
 function matchesFilter(text) {
-    const typeMatch =
-        typeFilter === 'all' || text.includes(typeFilter);
-
-    const memberMatch =
-        memberFilter === 'all' || text.includes(memberFilter);
+    const typeMatch = typeFilter === 'all' || text.includes(typeFilter);
+    const memberMatch = memberFilter === 'all' || text.includes(memberFilter);
 
     return typeMatch && memberMatch;
 }
@@ -963,21 +851,52 @@ function hasActiveFilter() {
     return typeFilter !== 'all' || memberFilter !== 'all';
 }
 
-/* 캘린더 렌더링 */
+/* 일정 종류 이모지 추출 */
+function getScheduleEmoji(line) {
+    const types = ['📺', '📻', '✒️', '🎤', '💿', '▶️', '🗓'];
 
+    return types.find(emoji => line.includes(emoji)) || null;
+}
+
+/* 날짜별 표시 이모지 생성 */
+function createDayEmojis(text) {
+    if (!text || !text.trim()) return '';
+
+    const lines = text.split('\n').filter(line => {
+        return line.trim() !== '' && matchesFilter(line);
+    });
+
+    const emojis = [...new Set(
+        lines.map(getScheduleEmoji).filter(Boolean)
+    )];
+
+    if (emojis.length === 0) return '';
+
+    const visibleEmojis = emojis.slice(0, 3);
+    const remaining = emojis.length - visibleEmojis.length;
+
+    return `
+        <div class="day-emojis">
+            ${visibleEmojis.map(emoji =>
+                `<span class="day-emoji">${emoji}</span>`
+            ).join('')}
+            ${remaining > 0 ? `<span class="day-more">+${remaining}</span>` : ''}
+        </div>
+    `;
+}
+
+/* 캘린더 렌더링 */
 function render() {
     const y = date.getFullYear();
     const m = date.getMonth();
 
-    document.getElementById('month').innerText =
-        `${y}년 ${m + 1}월`;
+    document.getElementById('month').innerText = `${y}년 ${m + 1}월`;
 
     const cal = document.getElementById('calendar');
     cal.innerHTML = '';
 
     const first = new Date(y, m, 1).getDay();
     const last = new Date(y, m + 1, 0).getDate();
-
     const today = new Date();
 
     const todayKey =
@@ -992,24 +911,19 @@ function render() {
             `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
         const text = data[key] || '';
-        const has = text.length > 0;
+        const has = text.trim().length > 0;
         const isToday = key === todayKey;
 
-        const match = has && text
-            .split('\n')
-            .some(line => matchesFilter(line));
+        const match = has && text.split('\n').some(line => matchesFilter(line));
+        const emojis = createDayEmojis(text);
 
         cal.innerHTML += `
             <div
                 class="day ${isToday ? 'today' : ''} ${hasActiveFilter() && !match ? 'dim' : ''}"
                 onclick="show('${key}')"
             >
-                ${d}
-                ${
-                    isToday
-                        ? '<div class="dot today-dot"></div>'
-                        : (has ? '<div class="dot"></div>' : '')
-                }
+                <span>${d}</span>
+                ${emojis}
             </div>
         `;
     }
@@ -1025,18 +939,13 @@ function render() {
 }
 
 /* 날짜 클릭 */
-
 function show(key) {
     const text = data[key] || '일정 없음';
     const lines = text.split('\n');
 
     const html = lines.map(line => {
-        const typeMatch =
-            typeFilter === 'all' || line.includes(typeFilter);
-
-        const memberMatch =
-            memberFilter === 'all' || line.includes(memberFilter);
-
+        const typeMatch = typeFilter === 'all' || line.includes(typeFilter);
+        const memberMatch = memberFilter === 'all' || line.includes(memberFilter);
         const match = typeMatch && memberMatch;
 
         if (!hasActiveFilter()) {
@@ -1054,8 +963,6 @@ function show(key) {
 }
 
 /* 일정 표시 공통 함수 */
-
-// 일정 종류에 따라 가로 바 색상 지정
 function getScheduleClass(line) {
     if (line.includes('📺')) return 'broadcast';
     if (line.includes('📻')) return 'radio';
@@ -1063,21 +970,17 @@ function getScheduleClass(line) {
     if (line.includes('🎤')) return 'stage';
     if (line.includes('💿')) return 'album';
     if (line.includes('▶️')) return 'content';
-
     return 'default';
 }
 
-// 날짜 표시 형식
 function getScheduleDate(key) {
     const [year, month, day] = key.split('-').map(Number);
     const weekday = ['일', '월', '화', '수', '목', '금', '토'];
-
     const dateObj = new Date(year, month - 1, day);
 
     return `${month}월 ${day}일 (${weekday[dateObj.getDay()]})`;
 }
 
-// 일정 줄을 가로형 바로 변환
 function createScheduleBars(text) {
     return text.split('\n')
         .filter(line => line.trim() !== '')
@@ -1090,10 +993,8 @@ function createScheduleBars(text) {
 }
 
 /* 월별 일정 */
-
 function renderList() {
     const el = document.getElementById('listView');
-
     const currentMonth =
         `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 
@@ -1109,51 +1010,33 @@ function renderList() {
         if (!key.startsWith(currentMonth)) return;
 
         const text = data[key];
-
         if (!text || !text.trim()) return;
 
         hasSchedule = true;
 
         html += `
             <div class="schedule-section">
-                <div class="schedule-date">
-                    ${getScheduleDate(key)}
-                </div>
-
-                <div class="schedule-bars">
-                    ${createScheduleBars(text)}
-                </div>
+                <div class="schedule-date">${getScheduleDate(key)}</div>
+                <div class="schedule-bars">${createScheduleBars(text)}</div>
             </div>
         `;
     });
 
     if (!hasSchedule) {
-        html += `
-            <div class="schedule-empty">
-                등록된 일정이 없습니다.
-            </div>
-        `;
+        html += `<div class="schedule-empty">등록된 일정이 없습니다.</div>`;
     }
 
     el.innerHTML = html;
 }
 
 /* 연간 일정 */
-
 function renderYearly() {
     const el = document.getElementById('yearlyView');
-
     const currentYear = date.getFullYear();
 
-    let html = `
-        <div class="view-heading">
-            ${currentYear}년 전체 일정
-        </div>
-    `;
-
+    let html = `<div class="view-heading">${currentYear}년 전체 일정</div>`;
     let totalSchedules = 0;
 
-    // 1월부터 12월까지 순서대로 표시
     for (let month = 1; month <= 12; month++) {
         const monthKey =
             `${currentYear}-${String(month).padStart(2, '0')}`;
@@ -1165,25 +1048,17 @@ function renderYearly() {
             if (!key.startsWith(monthKey)) return;
 
             const text = data[key];
-
             if (!text || !text.trim()) return;
 
-            const lines = text.split('\n')
-                .filter(line => line.trim() !== '');
-
+            const lines = text.split('\n').filter(line => line.trim() !== '');
             if (lines.length === 0) return;
 
             monthCount += lines.length;
 
             monthHtml += `
                 <div class="schedule-section">
-                    <div class="schedule-date">
-                        ${getScheduleDate(key)}
-                    </div>
-
-                    <div class="schedule-bars">
-                        ${createScheduleBars(text)}
-                    </div>
+                    <div class="schedule-date">${getScheduleDate(key)}</div>
+                    <div class="schedule-bars">${createScheduleBars(text)}</div>
                 </div>
             `;
         });
@@ -1195,11 +1070,8 @@ function renderYearly() {
                 <div class="year-month">
                     <div class="year-month-title">
                         <span>${month}월</span>
-                        <span class="year-month-count">
-                            일정 ${monthCount}개
-                        </span>
+                        <span class="year-month-count">일정 ${monthCount}개</span>
                     </div>
-
                     ${monthHtml}
                 </div>
             `;
@@ -1207,18 +1079,13 @@ function renderYearly() {
     }
 
     if (totalSchedules === 0) {
-        html += `
-            <div class="schedule-empty">
-                등록된 일정이 없습니다.
-            </div>
-        `;
+        html += `<div class="schedule-empty">등록된 일정이 없습니다.</div>`;
     }
 
     el.innerHTML = html;
 }
 
 /* 월 이동 애니메이션 */
-
 let monthAnimating = false;
 
 function changeMonth(direction) {
@@ -1229,15 +1096,10 @@ function changeMonth(direction) {
     const calendarView = document.getElementById('calendarView');
 
     calendarView.classList.remove(
-        'slide-left',
-        'slide-right',
-        'slide-in-left',
-        'slide-in-right'
+        'slide-left', 'slide-right', 'slide-in-left', 'slide-in-right'
     );
 
-    calendarView.classList.add(
-        direction > 0 ? 'slide-left' : 'slide-right'
-    );
+    calendarView.classList.add(direction > 0 ? 'slide-left' : 'slide-right');
 
     setTimeout(function() {
         date.setMonth(date.getMonth() + direction);
@@ -1252,33 +1114,22 @@ function changeMonth(direction) {
         }
 
         calendarView.classList.remove('slide-left', 'slide-right');
-
         calendarView.classList.add(
             direction > 0 ? 'slide-in-left' : 'slide-in-right'
         );
 
         setTimeout(function() {
-            calendarView.classList.remove(
-                'slide-in-left',
-                'slide-in-right'
-            );
-
+            calendarView.classList.remove('slide-in-left', 'slide-in-right');
             monthAnimating = false;
         }, 250);
 
     }, 250);
 }
 
-function prev() {
-    changeMonth(-1);
-}
-
-function next() {
-    changeMonth(1);
-}
+function prev() { changeMonth(-1); }
+function next() { changeMonth(1); }
 
 /* 캘린더 스와이프 */
-
 let touchStartX = 0;
 let touchStartY = 0;
 
@@ -1305,11 +1156,8 @@ calendarView.addEventListener('touchend', function(e) {
     const distanceY = touchEndY - touchStartY;
 
     if (Math.abs(distanceX) > Math.abs(distanceY)) {
-        if (distanceX < -50) {
-            next();
-        } else if (distanceX > 50) {
-            prev();
-        }
+        if (distanceX < -50) next();
+        else if (distanceX > 50) prev();
     }
 
     touchStartX = 0;
@@ -1317,21 +1165,15 @@ calendarView.addEventListener('touchend', function(e) {
 }, { passive: true });
 
 /* 뒤로 가기 */
-
 window.addEventListener('popstate', function() {
     const picker = document.getElementById('pickerOverlay');
 
-    if (picker.classList.contains('open')) {
-        closePicker();
-    }
+    if (picker.classList.contains('open')) closePicker();
 });
 
-/* ESC 키로 날짜 선택창 닫기 */
-
+/* ESC 키 */
 document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') {
-        closePicker();
-    }
+    if (event.key === 'Escape') closePicker();
 });
 </script>
 
